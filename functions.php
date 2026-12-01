@@ -587,3 +587,914 @@ function ns_acc_mobile_nav_auto_center() {
         </script>
     <?php endif;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/**
+ * ۲. اسکریپت دکمه‌های +/- (فقط در صفحه سبد خرید) — نسخه اصلاح‌شده
+ * این نسخه از trigger('change') روی input استفاده نمی‌کنه تا از دوبار اعمال شدن جلوگیری بشه.
+ */
+add_action( 'wp_footer', 'ns_cart_plus_minus_script', 100 );
+function ns_cart_plus_minus_script() {
+    if ( ! function_exists( 'is_cart' ) || ! is_cart() ) {
+        return;
+    }
+    ?>
+    <script>
+    (function($) {
+        if (typeof jQuery === 'undefined') return;
+
+        $(document).ready(function() {
+
+            // جلوگیری از هر اسکریپت دیگه‌ای که بخواد روی qty تغییر بده
+            $(document).off('click.nsQty', '.ns-qty-btn.ns-plus');
+            $(document).off('click.nsQty', '.ns-qty-btn.ns-minus');
+
+            // دکمه افزایش
+            $(document).on('click.nsQty', '.ns-qty-btn.ns-plus', function(e) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+
+                var $btn = $(this);
+                var $input = $btn.closest('.ns-qty-box').find('input.qty');
+                if (!$input.length) return;
+
+                var val = parseInt($input.val(), 10) || 1;
+                var max = parseInt($input.attr('max'), 10);
+                var step = parseInt($input.attr('step'), 10) || 1;
+
+                if (!isNaN(max) && max > 0 && val >= max) return;
+
+                var newVal = val + step;
+                if (!isNaN(max) && max > 0 && newVal > max) newVal = max;
+
+                // مقدار جدید رو مستقیم ست می‌کنیم، بدون change تا آپدیت خودکار دوبار اجرا نشه
+                $input.val(newVal);
+                nsTriggerUpdateCart();
+                nsRefreshQtyButtons();
+            });
+
+            // دکمه کاهش
+            $(document).on('click.nsQty', '.ns-qty-btn.ns-minus', function(e) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+
+                var $btn = $(this);
+                var $input = $btn.closest('.ns-qty-box').find('input.qty');
+                if (!$input.length) return;
+
+                var val = parseInt($input.val(), 10) || 1;
+                var min = parseInt($input.attr('min'), 10) || 1;
+                var step = parseInt($input.attr('step'), 10) || 1;
+
+                if (val <= min) return;
+
+                var newVal = val - step;
+                if (newVal < min) newVal = min;
+
+                $input.val(newVal);
+                nsTriggerUpdateCart();
+                nsRefreshQtyButtons();
+            });
+
+            // آپدیت سبد رو با debounce صدا می‌زنیم تا همون اسکریپت اصلی شما کار کنه
+            var nsUpdateTimer = null;
+            function nsTriggerUpdateCart() {
+                if (nsUpdateTimer) clearTimeout(nsUpdateTimer);
+                nsUpdateTimer = setTimeout(function() {
+                    $('[name="update_cart"]').prop('disabled', false).trigger('click');
+                }, 500);
+            }
+
+            // فعال/غیرفعال کردن دکمه‌ها
+            function nsRefreshQtyButtons() {
+                $('.ns-qty-box').each(function() {
+                    var $box = $(this);
+                    var $input = $box.find('input.qty');
+                    if (!$input.length) return;
+
+                    var val = parseInt($input.val(), 10) || 1;
+                    var min = parseInt($input.attr('min'), 10) || 1;
+                    var max = parseInt($input.attr('max'), 10);
+
+                    $box.find('.ns-minus').prop('disabled', val <= min);
+                    if (!isNaN(max) && max > 0) {
+                        $box.find('.ns-plus').prop('disabled', val >= max);
+                    } else {
+                        $box.find('.ns-plus').prop('disabled', false);
+                    }
+                });
+            }
+
+            nsRefreshQtyButtons();
+            $(document.body).on('updated_cart_totals updated_wc_div', function() {
+                nsRefreshQtyButtons();
+            });
+            $(document).on('change', '.ns-qty-box input.qty', nsRefreshQtyButtons);
+        });
+
+    })(jQuery);
+    </script>
+    <?php
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =====================================================
+   ورود / ثبت‌نام با پیامک (OTP) — طراحی یاس بنفش
+   فروشگاه لباس زنانه | رنگ اصلی: #7e52a0
+===================================================== */
+
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+/**
+ * ۱. بارگذاری CSS اختصاصی OTP فقط در صفحه حساب کاربری (وقتی لاگین نیست)
+ */
+add_action( 'wp_enqueue_scripts', 'ns_otp_enqueue_assets', 1000 );
+function ns_otp_enqueue_assets() {
+    if ( ! function_exists( 'is_account_page' ) || ! is_account_page() ) return;
+    if ( is_user_logged_in() ) return;
+
+    wp_enqueue_style(
+        'ns-vazirmatn-font',
+        'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css',
+        array(),
+        '33.003'
+    );
+
+    $css = "
+        /* ====== پایه ====== */
+        .ns-otp-wrap {
+            --ns-primary: #7e52a0;
+            --ns-primary-dark: #654080;
+            --ns-primary-light: #f3edf8;
+            --ns-primary-soft: #faf6fd;
+            --ns-accent: #c9a7e0;
+            --ns-text: #2d2238;
+            --ns-text-muted: #8b7fa0;
+            --ns-border: #e8dff0;
+            --ns-error: #c74a6b;
+            --ns-error-bg: #fdf0f3;
+            --ns-success: #5a8a6b;
+            --ns-success-bg: #eff7f1;
+            --ns-radius: 20px;
+
+            max-width: 440px;
+            margin: 40px auto;
+            padding: 40px 32px 32px;
+            background: #fff;
+            border-radius: 28px;
+            box-shadow: 0 20px 60px rgba(126, 82, 160, .12), 0 4px 16px rgba(126, 82, 160, .06);
+            font-family: 'Vazirmatn', Tahoma, sans-serif;
+            direction: rtl;
+            text-align: right;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* المان تزئینی گل یاس در پس‌زمینه */
+        .ns-otp-wrap::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            left: -60px;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, var(--ns-primary-light) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .ns-otp-wrap::after {
+            content: '';
+            position: absolute;
+            bottom: -80px;
+            right: -80px;
+            width: 220px;
+            height: 220px;
+            background: radial-gradient(circle, rgba(201, 167, 224, .25) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .ns-otp-wrap > * { position: relative; z-index: 1; }
+        .ns-otp-wrap * { box-sizing: border-box; }
+
+        /* ====== لوگو / گل یاس ====== */
+        .ns-otp-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 22px;
+            background: linear-gradient(135deg, var(--ns-primary) 0%, var(--ns-accent) 100%);
+            border-radius: 50%;
+            box-shadow: 0 8px 24px rgba(126, 82, 160, .25);
+            color: #fff;
+            position: relative;
+        }
+        .ns-otp-logo::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            border: 1.5px dashed var(--ns-accent);
+            opacity: .6;
+            animation: ns-otp-spin 24s linear infinite;
+        }
+        @keyframes ns-otp-spin {
+            to { transform: rotate(360deg); }
+        }
+        .ns-otp-logo svg { width: 34px; height: 34px; }
+
+        /* ====== عنوان ====== */
+        .ns-otp-title {
+            font-size: 22px;
+            font-weight: 800;
+            margin: 0 0 8px;
+            color: var(--ns-text);
+            text-align: center;
+            letter-spacing: -.3px;
+        }
+        .ns-otp-sub {
+            font-size: 13px;
+            color: var(--ns-text-muted);
+            margin: 0 0 28px;
+            text-align: center;
+            line-height: 1.9;
+        }
+
+        /* ====== خط تزئینی با گل ====== */
+        .ns-otp-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 0 24px;
+            color: var(--ns-accent);
+        }
+        .ns-otp-divider::before,
+        .ns-otp-divider::after {
+            content: '';
+            height: 1px;
+            width: 40px;
+            background: linear-gradient(to right, transparent, var(--ns-border), transparent);
+        }
+        .ns-otp-divider svg { width: 18px; height: 18px; }
+
+        /* ====== فیلدها ====== */
+        .ns-otp-field { margin-bottom: 18px; }
+        .ns-otp-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ns-text);
+            margin-bottom: 9px;
+            padding-right: 4px;
+        }
+        .ns-otp-input {
+            width: 100%;
+            height: 54px;
+            border: 1.5px solid var(--ns-border);
+            border-radius: var(--ns-radius);
+            padding: 0 18px;
+            font-size: 16px;
+            font-family: inherit;
+            font-weight: 500;
+            color: var(--ns-text);
+            background: var(--ns-primary-soft);
+            transition: border-color .2s, background .2s, box-shadow .2s;
+            direction: ltr;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+        .ns-otp-input::placeholder {
+            color: #c9bfd6;
+            letter-spacing: 1px;
+        }
+        .ns-otp-input:focus {
+            outline: none;
+            border-color: var(--ns-primary);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(126, 82, 160, .1);
+        }
+        .ns-otp-input.is-error {
+            border-color: var(--ns-error);
+            background: var(--ns-error-bg);
+            box-shadow: 0 0 0 4px rgba(199, 74, 107, .08);
+        }
+        .ns-otp-input.is-code {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 10px;
+            padding-right: 22px;
+        }
+
+        /* ====== دکمه اصلی ====== */
+        .ns-otp-btn {
+            width: 100%;
+            height: 54px;
+            border: none;
+            border-radius: var(--ns-radius);
+            background: linear-gradient(135deg, var(--ns-primary) 0%, var(--ns-primary-dark) 100%);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform .15s, box-shadow .2s, opacity .15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 20px rgba(126, 82, 160, .28);
+            position: relative;
+            overflow: hidden;
+        }
+        .ns-otp-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
+            transition: left .6s;
+        }
+        .ns-otp-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 26px rgba(126, 82, 160, .35);
+        }
+        .ns-otp-btn:hover::before { left: 100%; }
+        .ns-otp-btn:active { transform: translateY(0); }
+        .ns-otp-btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ====== پیام ====== */
+        .ns-otp-msg {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 13px;
+            margin-bottom: 18px;
+            line-height: 1.8;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+        .ns-otp-msg.is-visible {
+            display: block;
+            animation: ns-otp-fadein .3s ease;
+        }
+        @keyframes ns-otp-fadein {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .ns-otp-msg.is-error {
+            background: var(--ns-error-bg);
+            color: var(--ns-error);
+            border-color: rgba(199, 74, 107, .2);
+        }
+        .ns-otp-msg.is-success {
+            background: var(--ns-success-bg);
+            color: var(--ns-success);
+            border-color: rgba(90, 138, 107, .2);
+        }
+
+        /* ====== مراحل ====== */
+        .ns-otp-step { display: none; }
+        .ns-otp-step.is-active {
+            display: block;
+            animation: ns-otp-fadein .35s ease;
+        }
+
+        /* ====== نمایش شماره ====== */
+        .ns-otp-phone-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ns-primary);
+            margin-bottom: 22px;
+            padding: 14px 18px;
+            background: var(--ns-primary-light);
+            border-radius: var(--ns-radius);
+            direction: ltr;
+            letter-spacing: 1px;
+        }
+        .ns-otp-phone-display button {
+            background: #fff;
+            border: 1px solid var(--ns-border);
+            color: var(--ns-primary);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 5px 12px;
+            border-radius: 10px;
+            transition: background .15s;
+        }
+        .ns-otp-phone-display button:hover {
+            background: var(--ns-primary);
+            color: #fff;
+            border-color: var(--ns-primary);
+        }
+
+        /* ====== دکمه بازگشت ====== */
+        .ns-otp-back {
+            background: none;
+            border: none;
+            color: var(--ns-text-muted);
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            padding: 8px 0;
+            margin-top: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: color .15s;
+            width: 100%;
+            justify-content: center;
+        }
+        .ns-otp-back:hover { color: var(--ns-primary); }
+        .ns-otp-back svg { width: 14px; height: 14px; }
+
+        /* ====== ارسال مجدد ====== */
+        .ns-otp-resend {
+            text-align: center;
+            margin-top: 14px;
+            font-size: 13px;
+            color: var(--ns-text-muted);
+        }
+        .ns-otp-resend button {
+            background: none;
+            border: none;
+            color: var(--ns-primary);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0 4px;
+            transition: opacity .15s;
+        }
+        .ns-otp-resend button:hover:not(:disabled) { text-decoration: underline; }
+        .ns-otp-resend button:disabled {
+            color: #c9bfd6;
+            cursor: not-allowed;
+        }
+
+        /* ====== لودر ====== */
+        .ns-otp-loader {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,.4);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: ns-otp-spin .8s linear infinite;
+            display: none;
+        }
+        .ns-otp-btn.is-loading .ns-otp-loader { display: inline-block; }
+        .ns-otp-btn.is-loading .ns-otp-btn-text { opacity: .7; }
+
+        /* ====== ریسپانسیو ====== */
+        @media (max-width: 768px) {
+            .ns-otp-wrap {
+                margin: 20px 16px;
+                padding: 32px 24px 26px;
+                border-radius: 24px;
+            }
+            .ns-otp-title { font-size: 20px; }
+            .ns-otp-input { height: 50px; font-size: 15px; }
+            .ns-otp-input.is-code { font-size: 20px; letter-spacing: 8px; }
+            .ns-otp-btn { height: 50px; font-size: 14px; }
+            .ns-otp-logo { width: 68px; height: 68px; }
+            .ns-otp-logo svg { width: 30px; height: 30px; }
+        }
+
+        @media (max-width: 400px) {
+            .ns-otp-wrap { padding: 26px 18px 22px; }
+            .ns-otp-sub { font-size: 12px; }
+            .ns-otp-input.is-code { letter-spacing: 6px; font-size: 18px; }
+        }
+
+
+
+/* ====== هدر فانتزی تمام‌عرض ====== */
+.ns-otp-wrap {
+    padding: 0 0 32px !important;
+    overflow: hidden;
+}
+
+.ns-otp-hero {
+    position: relative;
+    width: 100%;
+    min-height: 220px;
+    border-radius: 28px 28px 0 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    isolation: isolate;
+}
+
+/* پس‌زمینه SVG */
+.ns-hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+/* محتوای روی هدر */
+.ns-hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 32px 24px 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+/* گل سه‌بعدی بزرگ */
+.ns-hero-flower {
+    width: 78px;
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+    animation: ns-hero-float 6s ease-in-out infinite;
+    filter: drop-shadow(0 6px 14px rgba(58, 31, 77, 0.35));
+}
+.ns-hero-flower svg {
+    width: 100%;
+    height: 100%;
+}
+@keyframes ns-hero-float {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(-6px) rotate(2deg); }
+}
+
+/* عنوان */
+.ns-hero-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0;
+    letter-spacing: -.3px;
+    text-shadow: 0 2px 8px rgba(58, 31, 77, 0.3);
+}
+
+/* زیرعنوان */
+.ns-hero-sub {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.92);
+    margin: 0;
+    line-height: 1.9;
+    text-shadow: 0 1px 4px rgba(58, 31, 77, 0.25);
+}
+
+/* قوس پایین هدر */
+.ns-hero-curve {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 32px;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* بدنه فرم (زیر هدر) */
+.ns-otp-wrap > .ns-otp-msg,
+.ns-otp-wrap > .ns-otp-step {
+    padding-left: 32px;
+    padding-right: 32px;
+}
+.ns-otp-wrap > .ns-otp-msg {
+    margin-top: 20px;
+}
+.ns-otp-wrap > .ns-otp-step:first-of-type {
+    margin-top: 8px;
+}
+
+/* حذف دایره‌های پس‌زمینه قبلی (چون هدر جایگزین شده) */
+.ns-otp-wrap::before,
+.ns-otp-wrap::after {
+    display: none !important;
+}
+
+/* ====== ریسپانسیو ====== */
+@media (max-width: 768px) {
+    .ns-otp-hero {
+        min-height: 200px;
+        border-radius: 24px 24px 0 0;
+    }
+    .ns-hero-content { padding: 28px 20px 44px; gap: 10px; }
+    .ns-hero-flower { width: 68px; height: 68px; }
+    .ns-hero-title { font-size: 20px; }
+    .ns-hero-sub { font-size: 12px; }
+    .ns-otp-wrap > .ns-otp-msg,
+    .ns-otp-wrap > .ns-otp-step {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+}
+
+@media (max-width: 400px) {
+    .ns-otp-hero { min-height: 180px; }
+    .ns-hero-content { padding: 24px 16px 40px; }
+    .ns-hero-flower { width: 60px; height: 60px; }
+    .ns-hero-title { font-size: 18px; }
+    .ns-otp-wrap > .ns-otp-msg,
+    .ns-otp-wrap > .ns-otp-step {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+}
+        
+    ";
+
+    wp_register_style( 'ns-otp-inline', false );
+    wp_enqueue_style( 'ns-otp-inline' );
+    wp_add_inline_style( 'ns-otp-inline', $css );
+}
+
+/**
+ * ۲. هندلر AJAX: ارسال کد OTP
+ */
+add_action( 'wp_ajax_nopriv_ns_otp_send', 'ns_otp_ajax_send' );
+add_action( 'wp_ajax_ns_otp_send',        'ns_otp_ajax_send' );
+function ns_otp_ajax_send() {
+    $phone = isset( $_POST['phone'] ) ? preg_replace( '/\D/', '', wp_unslash( $_POST['phone'] ) ) : '';
+
+    if ( ! preg_match( '/^09[0-9]{9}$/', $phone ) ) {
+        wp_send_json_error( array( 'message' => 'شماره موبایل معتبر نیست.' ) );
+    }
+
+    $lock_key = 'ns_otp_lock_' . md5( $phone );
+    if ( get_transient( $lock_key ) ) {
+        wp_send_json_error( array( 'message' => 'لطفاً کمی صبر کنید و دوباره تلاش کنید.' ) );
+    }
+    set_transient( $lock_key, 1, 60 );
+
+    $code = (string) wp_rand( 100000, 999999 );
+
+    set_transient( 'ns_otp_code_' . md5( $phone ), array(
+        'code'  => $code,
+        'tries' => 0,
+        'time'  => time(),
+    ), 120 );
+
+    do_action( 'ns_otp_send_sms', $phone, $code );
+
+    wp_send_json_success( array(
+        'message'    => 'کد ارسال شد.',
+        'debug_code' => $code,
+    ) );
+}
+
+/**
+ * ۳. هندلر AJAX: تأیید کد OTP
+ */
+add_action( 'wp_ajax_nopriv_ns_otp_verify', 'ns_otp_ajax_verify' );
+add_action( 'wp_ajax_ns_otp_verify',        'ns_otp_ajax_verify' );
+function ns_otp_ajax_verify() {
+    $phone = isset( $_POST['phone'] ) ? preg_replace( '/\D/', '', wp_unslash( $_POST['phone'] ) ) : '';
+    $code  = isset( $_POST['code'] )  ? preg_replace( '/\D/', '', wp_unslash( $_POST['code'] ) )  : '';
+
+    if ( ! preg_match( '/^09[0-9]{9}$/', $phone ) || strlen( $code ) !== 6 ) {
+        wp_send_json_error( array( 'message' => 'اطلاعات ناقص است.' ) );
+    }
+
+    $key  = 'ns_otp_code_' . md5( $phone );
+    $data = get_transient( $key );
+
+    if ( ! $data || empty( $data['code'] ) ) {
+        wp_send_json_error( array( 'message' => 'کد منقضی شده است. دوباره درخواست دهید.' ) );
+    }
+
+    if ( $data['tries'] >= 5 ) {
+        delete_transient( $key );
+        wp_send_json_error( array( 'message' => 'تعداد تلاش بیش از حد مجاز. کد جدید بگیرید.' ) );
+    }
+
+    if ( ! hash_equals( $data['code'], $code ) ) {
+        $data['tries']++;
+        set_transient( $key, $data, 120 );
+        wp_send_json_error( array( 'message' => 'کد وارد شده صحیح نیست.' ) );
+    }
+
+    delete_transient( $key );
+
+    $user = ns_otp_find_or_create_user( $phone );
+    if ( is_wp_error( $user ) ) {
+        wp_send_json_error( array( 'message' => $user->get_error_message() ) );
+    }
+
+    wp_set_current_user( $user->ID );
+    wp_set_auth_cookie( $user->ID, true );
+    do_action( 'wp_login', $user->user_login, $user );
+
+    wp_send_json_success( array(
+        'message'  => 'ورود موفق.',
+        'redirect' => wc_get_page_permalink( 'myaccount' ),
+    ) );
+}
+
+/**
+ * ۴. پیدا کردن یا ساخت کاربر
+ */
+function ns_otp_find_or_create_user( $phone ) {
+    $users = get_users( array(
+        'meta_key'   => 'billing_phone',
+        'meta_value' => $phone,
+        'number'     => 1,
+        'fields'     => 'all',
+    ) );
+    if ( ! empty( $users ) ) {
+        return $users[0];
+    }
+
+    $by_login = get_user_by( 'login', $phone );
+    if ( $by_login ) {
+        return $by_login;
+    }
+
+    $username = $phone;
+    $email    = $phone . '@nasimstyle.local';
+    $password = wp_generate_password( 20, true, true );
+
+    $user_id = wp_create_user( $username, $password, $email );
+    if ( is_wp_error( $user_id ) ) {
+        return $user_id;
+    }
+
+    $user = new WP_User( $user_id );
+    $user->set_role( 'customer' );
+
+    update_user_meta( $user_id, 'billing_phone', $phone );
+    update_user_meta( $user_id, 'ns_verified_phone', 1 );
+
+    return $user;
+}
+
+/**
+ * ۵. mock پیامک
+ */
+add_action( 'ns_otp_send_sms', 'ns_otp_mock_sms_sender', 10, 2 );
+function ns_otp_mock_sms_sender( $phone, $code ) {
+    if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+        error_log( "[NS OTP MOCK] To: {$phone} | Code: {$code}" );
+    }
+}
