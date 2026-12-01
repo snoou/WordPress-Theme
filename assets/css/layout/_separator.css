@@ -1,0 +1,10 @@
+/* =========================================================
+   LAYOUT — FULLWIDTH SEPARATOR
+   ========================================================= */
+.ns-fullwidth-separator {
+    margin: -300px 0;
+    position: relative;
+    z-index: 99;
+    pointer-events: none;
+    display: flex;
+}

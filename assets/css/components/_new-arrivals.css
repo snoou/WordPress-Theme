@@ -1,0 +1,41 @@
+/* =========================================================
+   COMPONENT — NEW ARRIVALS SECTION
+   ========================================================= */
+
+.new-arrivals-section {
+    width: 100%;
+    padding: 60px 0;
+    direction: rtl;
+    background-color: #fff;
+}
+
+.na-container {
+    width: var(--container-width);
+    margin: 0 auto;
+}
+
+.na-slider-wrapper {
+    width: 100%;
+    overflow: hidden;
+    padding-top: 10px;
+    padding-bottom: 20px;
+}
+
+.naSwiper {
+    overflow: visible;
+}
+
+.naSwiper .swiper-slide {
+    height: auto;
+    display: flex;
+    min-width: 0;
+}
+
+/* =========================================================
+   NEW ARRIVALS — RESPONSIVE
+   ========================================================= */
+@media (max-width: 767px) {
+    .new-arrivals-section {
+        padding: 40px 0;
+    }
+}

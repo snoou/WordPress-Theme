@@ -1,0 +1,21 @@
+/* =========================================================
+   BASE — RESPONSIVE UTILITIES
+   ========================================================= */
+
+/* --- Desktop: مخفی کردن موبایل-آنلی --- */
+@media (min-width: 993px) {
+    .mobile-only {
+        display: none !important;
+    }
+}
+
+/* --- Mobile/Tablet --- */
+@media (max-width: 992px) {
+    .desktop-only {
+        display: none !important;
+    }
+
+    body {
+        padding-bottom: 90px;
+    }
+}

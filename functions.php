@@ -1,110 +1,173 @@
 <?php
-if (!defined('ABSPATH')) exit;
+/**
+ * Nasim Style — Theme Functions
+ * Prefix: ns_ / nasim_
+ *
+ * ساختار:
+ *   01. Setup & Enqueue
+ *   02. WooCommerce — حذف سایدبار
+ *   03. WooCommerce — فیلترهای فعال
+ *   04. WooCommerce — گالری Swiper تک محصول
+ *   05. WooCommerce — اسکریپت‌های فروشگاه و موبایل
+ *   06. WooCommerce — Checkout fields
+ *   07. Account — Phone-only system
+ *   08. Cart — اسکریپت +/-
+ *   09. OTP Login
+ *   10. Search — جستجوی محصولات
+ */
 
-function nasim_style_scripts() {
-    wp_enqueue_style('nasim-main-style', get_template_directory_uri() . '/assets/css/main.css', array(), time());
-    wp_enqueue_style('swiper-css', 'https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css');
-    wp_enqueue_script('swiper-js', 'https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js', array(), null, true);
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+
+/* =========================================================
+   01. SETUP & ENQUEUE
+   ========================================================= */
+
+/**
+ * بارگذاری فونت، Swiper و CSS اصلی قالب
+ */
+function nasim_enqueue_theme_assets() {
+    // فونت وزیرمتن (CDN)
+    wp_enqueue_style(
+        'vazirmatn',
+        'https://cdn.jsdelivr.net/npm/vazirmatn@33.0.0/Vazirmatn-font-face.css',
+        array(),
+        null
+    );
+
+    // Swiper CSS
+    wp_enqueue_style(
+        'swiper-css',
+        'https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css',
+        array(),
+        null
+    );
+
+    // CSS اصلی قالب (همه @import ها داخلش هستن)
+    wp_enqueue_style(
+        'nasim-main',
+        get_template_directory_uri() . '/assets/css/main.css',
+        array( 'vazirmatn', 'swiper-css' ),
+        '1.0.0'
+    );
+
+    // Swiper JS
+    wp_enqueue_script(
+        'swiper-js',
+        'https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js',
+        array(),
+        null,
+        true
+    );
 }
-add_action('wp_enqueue_scripts', 'nasim_style_scripts');
+add_action( 'wp_enqueue_scripts', 'nasim_enqueue_theme_assets' );
 
+
+/**
+ * راه‌اندازی قالب: تامبنیل، ووکامرس، منوها
+ */
 function nasim_style_setup() {
-    add_theme_support('post-thumbnails');
-    add_theme_support('woocommerce');
-    
-    remove_theme_support('wc-product-gallery-zoom');
-    remove_theme_support('wc-product-gallery-lightbox');
-    remove_theme_support('wc-product-gallery-slider');
+    add_theme_support( 'post-thumbnails' );
+    add_theme_support( 'woocommerce' );
 
-    register_nav_menus(array(
+    remove_theme_support( 'wc-product-gallery-zoom' );
+    remove_theme_support( 'wc-product-gallery-lightbox' );
+    remove_theme_support( 'wc-product-gallery-slider' );
+
+    register_nav_menus( array(
         'primary_menu'  => 'منوی صفحات اصلی (راست)',
-        'category_menu' => 'منوی دسته‌بندی‌ها (چپ)'
-    ));
+        'category_menu' => 'منوی دسته‌بندی‌ها (چپ)',
+    ) );
 }
-add_action('after_setup_theme', 'nasim_style_setup');
+add_action( 'after_setup_theme', 'nasim_style_setup' );
 
-/* =====================================================
-   حذف سایدبارهای مزاحم وردپرس
-===================================================== */
-add_action('wp', 'ns_remove_all_sidebars');
+
+/* =========================================================
+   02. WOOCOMMERCE — حذف سایدبارهای مزاحم
+   ========================================================= */
+
+add_action( 'wp', 'ns_remove_all_sidebars' );
 function ns_remove_all_sidebars() {
-    if (is_woocommerce() || is_shop() || is_product_category() || is_product()) {
-        remove_action('woocommerce_sidebar', 'woocommerce_get_sidebar', 10);
+    if ( is_woocommerce() || is_shop() || is_product_category() || is_product() ) {
+        remove_action( 'woocommerce_sidebar', 'woocommerce_get_sidebar', 10 );
     }
 }
 
-/* =====================================================
-   نمایش فیلترهای فعال (بالای محصولات)
-===================================================== */
-add_action('woocommerce_before_shop_loop', 'ns_show_active_filters_top', 15);
+
+/* =========================================================
+   03. WOOCOMMERCE — فیلترهای فعال (بالای محصولات)
+   ========================================================= */
+
+add_action( 'woocommerce_before_shop_loop', 'ns_show_active_filters_top', 15 );
 function ns_show_active_filters_top() {
-    if (!is_shop() && !is_product_category()) return;
-    
+    if ( ! is_shop() && ! is_product_category() ) return;
+
     $has_filters = false;
     $html = '<ul class="ns-active-filters-top">';
-    
-    if (!empty($_GET['min_price'])) {
-        $html .= '<li>حداقل: ' . esc_html($_GET['min_price']) . ' تومان</li>';
+
+    if ( ! empty( $_GET['min_price'] ) ) {
+        $html .= '<li>حداقل: ' . esc_html( $_GET['min_price'] ) . ' تومان</li>';
         $has_filters = true;
     }
-    if (!empty($_GET['max_price'])) {
-        $html .= '<li>حداکثر: ' . esc_html($_GET['max_price']) . ' تومان</li>';
+    if ( ! empty( $_GET['max_price'] ) ) {
+        $html .= '<li>حداکثر: ' . esc_html( $_GET['max_price'] ) . ' تومان</li>';
         $has_filters = true;
     }
-    if (!empty($_GET['product_cat'])) {
-        $cat = get_term_by('slug', $_GET['product_cat'], 'product_cat');
-        if ($cat) {
-            $html .= '<li>دسته: ' . esc_html($cat->name) . '</li>';
+    if ( ! empty( $_GET['product_cat'] ) ) {
+        $cat = get_term_by( 'slug', $_GET['product_cat'], 'product_cat' );
+        if ( $cat ) {
+            $html .= '<li>دسته: ' . esc_html( $cat->name ) . '</li>';
             $has_filters = true;
         }
     }
-    
-    if ($has_filters) {
-        $shop_url = wc_get_page_permalink('shop');
-        $html .= '<li><a href="'.esc_url($shop_url).'" class="ns-clear-all-btn">حذف همه فیلترها</a></li>';
+
+    if ( $has_filters ) {
+        $shop_url = wc_get_page_permalink( 'shop' );
+        $html .= '<li><a href="' . esc_url( $shop_url ) . '" class="ns-clear-all-btn">حذف همه فیلترها</a></li>';
         $html .= '</ul>';
         echo $html;
     }
 }
 
-/* =====================================================
-   گالری Swiper صفحه محصول
-===================================================== */
+
+/* =========================================================
+   04. WOOCOMMERCE — گالری Swiper صفحه محصول
+   ========================================================= */
+
 remove_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_images', 20 );
 add_action( 'woocommerce_before_single_product_summary', 'ns_custom_swiper_gallery', 20 );
 
 function ns_custom_swiper_gallery() {
     global $product;
-    $main_image_id = $product->get_image_id();
+    $main_image_id     = $product->get_image_id();
     $gallery_image_ids = $product->get_gallery_image_ids();
-    
+
     $all_ids = array();
     if ( $main_image_id ) $all_ids[] = $main_image_id;
-    if ( !empty($gallery_image_ids) ) $all_ids = array_merge($all_ids, $gallery_image_ids);
-    
-    if ( empty($all_ids) ) {
+    if ( ! empty( $gallery_image_ids ) ) $all_ids = array_merge( $all_ids, $gallery_image_ids );
+
+    if ( empty( $all_ids ) ) {
         echo '<div class="ns-custom-gallery"><img src="' . wc_placeholder_img_src() . '" alt="Placeholder"/></div>';
         return;
     }
-    
+
     echo '<div class="ns-custom-gallery-wrapper">';
     echo '<div class="swiper ns-main-swiper"><div class="swiper-wrapper">';
     foreach ( $all_ids as $id ) {
-        $full_img = wp_get_attachment_image_url($id, 'full');
-        echo '<div class="swiper-slide"><img src="' . esc_url($full_img) . '" alt=""/></div>';
+        $full_img = wp_get_attachment_image_url( $id, 'full' );
+        echo '<div class="swiper-slide"><img src="' . esc_url( $full_img ) . '" alt=""/></div>';
     }
     echo '</div><div class="swiper-pagination"></div></div>';
-    
-    if ( count($all_ids) > 1 ) {
+
+    if ( count( $all_ids ) > 1 ) {
         echo '<div class="swiper ns-thumb-swiper"><div class="swiper-wrapper">';
         foreach ( $all_ids as $id ) {
-            $thumb_img = wp_get_attachment_image_url($id, 'woocommerce_thumbnail');
-            echo '<div class="swiper-slide"><img src="' . esc_url($thumb_img) . '" alt=""/></div>';
+            $thumb_img = wp_get_attachment_image_url( $id, 'woocommerce_thumbnail' );
+            echo '<div class="swiper-slide"><img src="' . esc_url( $thumb_img ) . '" alt=""/></div>';
         }
         echo '</div></div>';
     }
     echo '</div>';
-    
     ?>
     <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -119,7 +182,7 @@ function ns_custom_swiper_gallery() {
                 thumbs: { swiper: thumbSwiper }
             });
             jQuery(document).on('found_variation', 'form.variations_form', function(event, variation) {
-                if(variation && variation.image && variation.image.full_src) {
+                if (variation && variation.image && variation.image.full_src) {
                     jQuery('.ns-main-swiper .swiper-slide:first-child img').attr('src', variation.image.full_src);
                     mainSwiper.slideTo(0);
                 }
@@ -130,29 +193,26 @@ function ns_custom_swiper_gallery() {
     <?php
 }
 
-/* =====================================================
-   اسکریپت نوار ابزار فروشگاه، فرم فیلتر اختصاصی و منوی موبایل
-===================================================== */
-add_action('wp_footer', 'ns_shop_toolbar_and_mobile_menu_script', 99);
+
+/* =========================================================
+   05. WOOCOMMERCE — اسکریپت‌های فروشگاه و موبایل
+   ========================================================= */
+
+add_action( 'wp_footer', 'ns_shop_toolbar_and_mobile_menu_script', 99 );
 function ns_shop_toolbar_and_mobile_menu_script() {
-    // -----------------------------------------------------
-    // مقادیر فیلتر (فقط در صفحات فروشگاه محاسبه شوند)
-    // -----------------------------------------------------
-    $min_price = isset($_GET['min_price']) ? esc_attr($_GET['min_price']) : '';
-    $max_price = isset($_GET['max_price']) ? esc_attr($_GET['max_price']) : '';
-    $current_cat = isset($_GET['product_cat']) ? wc_clean($_GET['product_cat']) : '';
-    $shop_url = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
+    $min_price   = isset( $_GET['min_price'] )   ? esc_attr( $_GET['min_price'] )   : '';
+    $max_price   = isset( $_GET['max_price'] )   ? esc_attr( $_GET['max_price'] )   : '';
+    $current_cat = isset( $_GET['product_cat'] ) ? wc_clean( $_GET['product_cat'] ) : '';
+    $shop_url    = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' );
     ?>
-    
+
     <script>
     jQuery(document).ready(function($) {
-        // ==========================================
-        // ۱. اسکریپت منوی همبرگری موبایل (Global - در همه صفحات)
-        // ==========================================
+        // ── ۱. منوی همبرگری موبایل (Global) ──
         $('body').on('click', '.hamburger-btn', function(e) {
             e.preventDefault();
             $('.mobile-sidebar, .mobile-sidebar-overlay').addClass('active');
-            $('body').css('overflow', 'hidden'); 
+            $('body').css('overflow', 'hidden');
         });
 
         $('body').on('click', '.close-sidebar-btn, .mobile-sidebar-overlay', function(e) {
@@ -161,42 +221,35 @@ function ns_shop_toolbar_and_mobile_menu_script() {
             $('body').css('overflow', 'auto');
         });
 
-        // ==========================================
-        // آپدیت خودکار سبد خرید هنگام تغییر تعداد
-        // ==========================================
+        // ── آپدیت خودکار سبد خرید هنگام تغییر تعداد ──
         let timeout;
         $('body').on('change', 'input.qty', function() {
-            if ( timeout !== undefined ) clearTimeout( timeout );
+            if (timeout !== undefined) clearTimeout(timeout);
             timeout = setTimeout(function() {
                 $('[name="update_cart"]').prop('disabled', false).trigger('click');
-            }, 500); // نیم ثانیه صبر می‌کند تا کاربر تایپ یا کلیکش تمام شود
+            }, 500);
         });
 
-        // ==========================================
-        // ۲. اسکریپت‌های مربوط به فروشگاه (فقط اگر عناصر فروشگاه وجود داشتند)
-        // ==========================================
+        // ── ۲. اسکریپت‌های فروشگاه (فقط اگر عناصر موجود بودن) ──
         if ($('.woocommerce-result-count').length || $('.woocommerce-ordering').length || $('.ns-filter-btn').length) {
-            
-            // ساخت نوار ابزار و دکمه فیلتر
+
             if (!$('.ns-shop-toolbar').length && $('.woocommerce-ordering').length) {
                 $('<div class="ns-shop-toolbar"></div>').insertBefore('.woocommerce-result-count');
                 var filterBtn = $('<button class="ns-filter-btn"><svg class="ns-filter-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg> فیلتر محصولات</button>');
-                var leftGroup = $('<div class="ns-toolbar-left"></div>').append(filterBtn);
+                var leftGroup  = $('<div class="ns-toolbar-left"></div>').append(filterBtn);
                 var rightGroup = $('<div class="ns-toolbar-right"></div>').append($('.woocommerce-result-count')).append($('.woocommerce-ordering'));
                 $('.ns-shop-toolbar').append(leftGroup).append(rightGroup);
             }
 
-            // باز و بسته شدن کشوی فیلتر محصولات
+            // باز/بسته کردن کشوی فیلتر
             $('body').on('click', '.ns-filter-btn', function(e) {
                 e.preventDefault();
                 $('.ns-offcanvas-filter, .ns-filter-overlay').addClass('active');
-                $('body').css('overflow', 'hidden'); 
+                $('body').css('overflow', 'hidden');
             });
 
             $('body').on('click', '.ns-filter-close, .ns-filter-overlay', function(e) {
-                // اگر روی اورلی منوی موبایل کلیک شد، این رویداد رو نگیره
-                if($(this).hasClass('mobile-sidebar-overlay')) return;
-                
+                if ($(this).hasClass('mobile-sidebar-overlay')) return;
                 e.preventDefault();
                 $('.ns-offcanvas-filter, .ns-filter-overlay').removeClass('active');
                 $('body').css('overflow', 'auto');
@@ -205,11 +258,9 @@ function ns_shop_toolbar_and_mobile_menu_script() {
     });
     </script>
 
-    <?php 
-    // ==========================================
-    // ساختار HTML پنل کشویی فیلتر (فقط در فروشگاه چاپ شود)
-    // ==========================================
-    if (is_woocommerce() || is_shop() || is_product_category()) : ?>
+    <?php
+    // ── HTML پنل کشویی فیلتر (فقط در فروشگاه) ──
+    if ( is_woocommerce() || is_shop() || is_product_category() ) : ?>
     <div class="ns-filter-overlay"></div>
     <div class="ns-offcanvas-filter">
         <div class="ns-filter-header">
@@ -217,14 +268,13 @@ function ns_shop_toolbar_and_mobile_menu_script() {
             <button class="ns-filter-close">×</button>
         </div>
         <div class="ns-filter-content">
-            
-            <form action="<?php echo esc_url($shop_url); ?>" method="GET" class="ns-custom-filter-form">
-                
-                <!-- بخش دسته‌بندی‌ها -->
+            <form action="<?php echo esc_url( $shop_url ); ?>" method="GET" class="ns-custom-filter-form">
+
+                <!-- دسته‌بندی -->
                 <div class="ns-filter-group">
                     <label>دسته‌بندی محصولات</label>
                     <?php
-                    wp_dropdown_categories(array(
+                    wp_dropdown_categories( array(
                         'taxonomy'          => 'product_cat',
                         'name'              => 'product_cat',
                         'show_option_none'  => 'همه دسته‌بندی‌ها',
@@ -234,11 +284,11 @@ function ns_shop_toolbar_and_mobile_menu_script() {
                         'class'             => 'ns-custom-select',
                         'hierarchical'      => true,
                         'hide_empty'        => true,
-                    ));
+                    ) );
                     ?>
                 </div>
 
-                <!-- بخش محدوده قیمت -->
+                <!-- محدوده قیمت -->
                 <div class="ns-filter-group">
                     <label>محدوده قیمت (تومان)</label>
                     <div class="ns-price-inputs">
@@ -251,78 +301,82 @@ function ns_shop_toolbar_and_mobile_menu_script() {
                 <!-- دکمه‌ها -->
                 <div class="ns-filter-actions">
                     <button type="submit" class="ns-filter-submit">اعمال فیلتر</button>
-                    <a href="<?php echo esc_url($shop_url); ?>" class="ns-filter-reset">پاک کردن فیلترها</a>
+                    <a href="<?php echo esc_url( $shop_url ); ?>" class="ns-filter-reset">پاک کردن فیلترها</a>
                 </div>
 
             </form>
-
         </div>
     </div>
-    <?php endif; ?>
-    
-    <?php
+    <?php endif;
 }
 
-/* =====================================================
-   بهینه‌سازی و تمیزکاری صفحه تسویه حساب (Checkout)
-   ترتیب فیلدها: نام، نام خانوادگی، (کشور)، استان، شهر، خیابان، کد پستی، تلفن
-===================================================== */
-add_filter( 'woocommerce_checkout_fields' , 'ns_custom_override_checkout_fields', 9999 );
+
+/* =========================================================
+   06. WOOCOMMERCE — Checkout fields
+   ========================================================= */
+
+/**
+ * ترتیب و تنظیم فیلدهای تسویه حساب
+ * (نام، نام خانوادگی، استان، شهر، خیابان، کد پستی، تلفن)
+ */
+add_filter( 'woocommerce_checkout_fields', 'ns_custom_override_checkout_fields', 9999 );
 function ns_custom_override_checkout_fields( $fields ) {
     // حذف فیلدهای اضافی
-    unset($fields['billing']['billing_company']);   // نام شرکت
-    unset($fields['billing']['billing_address_2']); // آدرس دوم
-    unset($fields['billing']['billing_email']);     // ایمیل
+    unset( $fields['billing']['billing_company'] );   // نام شرکت
+    unset( $fields['billing']['billing_address_2'] ); // آدرس دوم
+    unset( $fields['billing']['billing_email'] );     // ایمیل
 
     // نام و نام خانوادگی
-    $fields['billing']['billing_first_name']['class']    = array('form-row-first');
+    $fields['billing']['billing_first_name']['class']    = array( 'form-row-first' );
     $fields['billing']['billing_first_name']['priority'] = 10;
-    $fields['billing']['billing_last_name']['class']     = array('form-row-last');
+    $fields['billing']['billing_last_name']['class']     = array( 'form-row-last' );
     $fields['billing']['billing_last_name']['priority']  = 20;
 
-    // کشور (اگر فقط یک کشور فعال باشد ووکامرس خودش مخفی‌اش می‌کند)
-    if ( isset($fields['billing']['billing_country']) ) {
+    // کشور
+    if ( isset( $fields['billing']['billing_country'] ) ) {
         $fields['billing']['billing_country']['priority'] = 30;
     }
 
     // ۱. استان
     $fields['billing']['billing_state']['label']    = 'استان';
     $fields['billing']['billing_state']['required'] = true;
-    $fields['billing']['billing_state']['class']    = array('form-row-first');
+    $fields['billing']['billing_state']['class']    = array( 'form-row-first' );
     $fields['billing']['billing_state']['priority'] = 40;
 
     // ۲. شهر
     $fields['billing']['billing_city']['label']    = 'شهر';
     $fields['billing']['billing_city']['required'] = true;
-    $fields['billing']['billing_city']['class']    = array('form-row-last');
+    $fields['billing']['billing_city']['class']    = array( 'form-row-last' );
     $fields['billing']['billing_city']['priority'] = 50;
 
-    // ۳. خیابان (آدرس)
+    // ۳. خیابان
     $fields['billing']['billing_address_1']['label']       = 'خیابان و آدرس دقیق';
     $fields['billing']['billing_address_1']['placeholder'] = 'خیابان، کوچه، پلاک، واحد';
     $fields['billing']['billing_address_1']['required']    = true;
-    $fields['billing']['billing_address_1']['class']       = array('form-row-wide');
+    $fields['billing']['billing_address_1']['class']       = array( 'form-row-wide' );
     $fields['billing']['billing_address_1']['priority']    = 60;
 
     // ۴. کد پستی
     $fields['billing']['billing_postcode']['label']    = 'کد پستی';
     $fields['billing']['billing_postcode']['required'] = true;
-    $fields['billing']['billing_postcode']['class']    = array('form-row-first');
+    $fields['billing']['billing_postcode']['class']    = array( 'form-row-first' );
     $fields['billing']['billing_postcode']['priority'] = 70;
 
-    // ۵. شماره تلفن (اجباری)
+    // ۵. شماره تلفن
     $fields['billing']['billing_phone']['label']    = 'شماره تلفن';
     $fields['billing']['billing_phone']['required'] = true;
-    $fields['billing']['billing_phone']['class']    = array('form-row-last');
+    $fields['billing']['billing_phone']['class']    = array( 'form-row-last' );
     $fields['billing']['billing_phone']['priority'] = 80;
 
     // توضیحات سفارش
     $fields['order']['order_comments']['placeholder'] = 'اگر یادداشتی برای تحویل کالا دارید اینجا بنویسید...';
-    
+
     return $fields;
 }
 
-// فیلدهای آدرس پیش‌فرض ووکامرس (برای اطمینان از ترتیب و اجباری بودن)
+/**
+ * ترتیب فیلدهای آدرس پیش‌فرض ووکامرس
+ */
 add_filter( 'woocommerce_default_address_fields', 'ns_custom_default_address_fields' );
 function ns_custom_default_address_fields( $fields ) {
     $fields['state']['priority']     = 40;
@@ -332,13 +386,13 @@ function ns_custom_default_address_fields( $fields ) {
     return $fields;
 }
 
-// حذف عبارت «اختیاری» از فیلد تلفن و نمایش ستاره اجباری
+/**
+ * حذف «اختیاری» از فیلد تلفن + نمایش ستاره اجباری
+ */
 add_filter( 'woocommerce_form_field', 'ns_fix_phone_field_label', 9999, 4 );
 function ns_fix_phone_field_label( $field, $key, $args, $value ) {
     if ( $key === 'billing_phone' ) {
-        // حذف متن اختیاری (فارسی یا انگلیسی)
         $field = preg_replace( '/<span class="optional">.*?<\/span>/su', '', $field );
-        // اضافه کردن ستاره اجباری اگر وجود نداشت
         if ( strpos( $field, 'class="required"' ) === false ) {
             $field = preg_replace(
                 '/(<label[^>]*>.*?)(<\/label>)/su',
@@ -351,7 +405,9 @@ function ns_fix_phone_field_label( $field, $key, $args, $value ) {
     return $field;
 }
 
-// اعتبارسنجی سمت سرور: شماره تلفن حتماً باید پر شود
+/**
+ * اعتبارسنجی: تلفن الزامی است
+ */
 add_action( 'woocommerce_checkout_process', 'ns_validate_required_phone' );
 function ns_validate_required_phone() {
     if ( empty( trim( $_POST['billing_phone'] ?? '' ) ) ) {
@@ -359,51 +415,36 @@ function ns_validate_required_phone() {
     }
 }
 
-// تغییر متن دکمه ثبت سفارش
+/**
+ * متن دکمه ثبت سفارش
+ */
 add_filter( 'woocommerce_order_button_text', 'ns_custom_button_text' );
 function ns_custom_button_text() {
-    return 'تکمیل و پرداخت نهایی'; 
+    return 'تکمیل و پرداخت نهایی';
 }
 
 
-
-
-
-
-
-/**
- * Nasim Style - Mobile-First App Architecture & Phone-Only Account System
- * Prefix: ns_acc_
- */
-
-if ( ! defined( 'ABSPATH' ) ) {
-    exit;
-}
+/* =========================================================
+   07. ACCOUNT — Phone-only system
+   ========================================================= */
 
 /**
- * ۱. بارگذاری استایل‌ها و حذف استایل‌های مزاحم پیش‌فرض در صفحه حساب کاربری
+ * بارگذاری CSS صفحه حساب کاربری
  */
 add_action( 'wp_enqueue_scripts', 'ns_acc_enqueue_assets', 999 );
 function ns_acc_enqueue_assets() {
-    if ( function_exists( 'is_account_page' ) && is_account_page() ) {
-        wp_enqueue_style(
-            'ns-vazirmatn-font',
-            'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css',
-            array(),
-            '33.003'
-        );
+    if ( ! function_exists( 'is_account_page' ) || ! is_account_page() ) return;
 
-        wp_enqueue_style(
-            'nasim-myaccount-style',
-            get_stylesheet_directory_uri() . '/assets/css/nasim-myaccount.css',
-            array( 'ns-vazirmatn-font' ),
-            '2.0.0'
-        );
-    }
+    wp_enqueue_style(
+        'nasim-myaccount-style',
+        get_template_directory_uri() . '/assets/css/account/_my-account.css',
+        array( 'nasim-main' ),
+        '2.1.0'
+    );
 }
 
 /**
- * ۲. تابع کمکی تبدیل اعداد فارسی و عربی به انگلیسی (رفع باگ کیبورد فارسی موبایل)
+ * تبدیل اعداد فارسی/عربی به انگلیسی
  */
 function ns_acc_convert_persian_numbers( $string ) {
     $persian = array( '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹' );
@@ -416,7 +457,8 @@ function ns_acc_convert_persian_numbers( $string ) {
 }
 
 /**
- * ۳. دریافت شماره موبایل کاربر (سازگار با متاهای ووکامرس، دیجیتس و شاهکار)
+ * دریافت شماره موبایل کاربر
+ * (سازگار با ووکامرس، دیجیتس، شاهکار)
  */
 function ns_acc_get_user_phone( $user_id ) {
     $meta_keys = array( 'billing_phone', 'digits_phone_no', 'digits_phone', 'mobile' );
@@ -426,7 +468,6 @@ function ns_acc_get_user_phone( $user_id ) {
             return $phone;
         }
     }
-    // اگر نام کاربری خودش شماره موبایل بود
     $user = get_userdata( $user_id );
     if ( $user && preg_match( '/^09[0-9]{9}$/', $user->user_login ) ) {
         return $user->user_login;
@@ -435,20 +476,18 @@ function ns_acc_get_user_phone( $user_id ) {
 }
 
 /**
- * ۴. حذف کامل الزام ایمیل در فرم ویرایش حساب کاربری و جایگزینی با شماره موبایل
+ * حذف الزام ایمیل در ویرایش حساب + جایگزینی با شماره موبایل
  */
 add_action( 'woocommerce_save_account_details_errors', 'ns_acc_handle_phone_only_account', 5, 2 );
 function ns_acc_handle_phone_only_account( &$errors, &$user ) {
     $current_user = wp_get_current_user();
 
-    // دریافت و نرمال‌سازی شماره موبایل ارسال‌شده
     $raw_phone = isset( $_POST['account_billing_phone'] ) ? wp_unslash( $_POST['account_billing_phone'] ) : '';
     $phone     = ns_acc_convert_persian_numbers( $raw_phone );
 
     if ( empty( $phone ) || ! preg_match( '/^09[0-9]{9}$/', $phone ) ) {
         $errors->add( 'billing_phone_error', 'لطفاً یک شماره موبایل معتبر ۱۱ رقمی (مثال: 09123456789) وارد نمایید.' );
     } else {
-        // بررسی عدم تکراری بودن شماره موبایل برای کاربر دیگر
         $existing_users = get_users( array(
             'meta_key'   => 'billing_phone',
             'meta_value' => $phone,
@@ -464,16 +503,16 @@ function ns_acc_handle_phone_only_account( &$errors, &$user ) {
         }
     }
 
-    // تنظیم خودکار نام نمایشی بر اساس نام و نام خانوادگی
+    // نام نمایشی خودکار
     $first_name = isset( $_POST['account_first_name'] ) ? sanitize_text_field( wp_unslash( $_POST['account_first_name'] ) ) : '';
-    $last_name  = isset( $_POST['account_last_name'] ) ? sanitize_text_field( wp_unslash( $_POST['account_last_name'] ) ) : '';
+    $last_name  = isset( $_POST['account_last_name'] )  ? sanitize_text_field( wp_unslash( $_POST['account_last_name'] ) )  : '';
     if ( ! empty( $first_name ) || ! empty( $last_name ) ) {
         $full_name = trim( $first_name . ' ' . $last_name );
         $_POST['account_display_name'] = $full_name;
         $user->display_name            = $full_name;
     }
 
-    // دور زدن الزام ایمیل در هسته ووکامرس بدون خطا
+    // دور زدن الزام ایمیل
     if ( ! empty( $current_user->user_email ) ) {
         $_POST['account_email'] = $current_user->user_email;
         $user->user_email       = $current_user->user_email;
@@ -485,7 +524,9 @@ function ns_acc_handle_phone_only_account( &$errors, &$user ) {
     }
 }
 
-// ذخیره شماره موبایل در متای کاربر پس از تایید فرم
+/**
+ * ذخیره شماره موبایل در متای کاربر
+ */
 add_action( 'woocommerce_save_account_details', 'ns_acc_save_mobile_field', 10, 1 );
 function ns_acc_save_mobile_field( $user_id ) {
     if ( ! empty( $_POST['account_billing_phone'] ) ) {
@@ -495,7 +536,7 @@ function ns_acc_save_mobile_field( $user_id ) {
 }
 
 /**
- * ۵. حذف فیلد ایمیل از فرم آدرس‌های ووکامرس و بهینه‌سازی فیلدهای ایران
+ * حذف فیلد ایمیل از فرم آدرس‌ها
  */
 add_filter( 'woocommerce_billing_fields', 'ns_acc_remove_billing_email_field', 999 );
 function ns_acc_remove_billing_email_field( $fields ) {
@@ -510,24 +551,27 @@ function ns_acc_remove_billing_email_field( $fields ) {
     return $fields;
 }
 
+/**
+ * بهینه‌سازی فیلدهای آدرس ایران
+ */
 add_filter( 'woocommerce_default_address_fields', 'ns_acc_customize_iran_address_fields', 999 );
 function ns_acc_customize_iran_address_fields( $fields ) {
     unset( $fields['company'] );
     unset( $fields['address_2'] );
 
-    $fields['first_name']['label']       = 'نام تحویل‌گیرنده';
-    $fields['last_name']['label']        = 'نام خانوادگی تحویل‌گیرنده';
-    $fields['state']['label']            = 'استان';
-    $fields['city']['label']             = 'شهر';
-    $fields['address_1']['label']        = 'نشانی دقیق پستی (خیابان، کوچه، پلاک، واحد)';
-    $fields['address_1']['placeholder']  = 'مثال: خیابان شریعتی، کوچه یاس، پلاک ۱۲، واحد ۴';
-    $fields['postcode']['label']         = 'کد پستی ۱۰ رقمی';
+    $fields['first_name']['label']      = 'نام تحویل‌گیرنده';
+    $fields['last_name']['label']       = 'نام خانوادگی تحویل‌گیرنده';
+    $fields['state']['label']           = 'استان';
+    $fields['city']['label']            = 'شهر';
+    $fields['address_1']['label']       = 'نشانی دقیق پستی (خیابان، کوچه، پلاک، واحد)';
+    $fields['address_1']['placeholder'] = 'مثال: خیابان شریعتی، کوچه یاس، پلاک ۱۲، واحد ۴';
+    $fields['postcode']['label']        = 'کد پستی ۱۰ رقمی';
 
     return $fields;
 }
 
 /**
- * ۶. شخصی‌سازی منوی حساب کاربری
+ * منوی حساب کاربری
  */
 add_filter( 'woocommerce_account_menu_items', 'ns_acc_customize_menu_items', 999, 1 );
 function ns_acc_customize_menu_items( $items ) {
@@ -548,7 +592,7 @@ function ns_acc_customize_menu_items( $items ) {
 }
 
 /**
- * ۷. آیکون‌های SVG اختصاصی
+ * آیکون‌های SVG اختصاصی
  */
 function ns_acc_get_svg_icon( $name ) {
     $icons = array(
@@ -567,73 +611,34 @@ function ns_acc_get_svg_icon( $name ) {
     return isset( $icons[ $name ] ) ? $icons[ $name ] : $icons['dashboard'];
 }
 
-
-
 /**
- * ۸. اسکرول خودکار نوار منوی موبایل روی تب فعال برای تجربه کاربری نرم‌تر
+ * اسکرول خودکار نوار منوی موبایل روی تب فعال
  */
 add_action( 'wp_footer', 'ns_acc_mobile_nav_auto_center', 99 );
 function ns_acc_mobile_nav_auto_center() {
-    if ( function_exists( 'is_account_page' ) && is_account_page() ) : ?>
-        <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            var activeTab = document.querySelector('.ns-acc-nav__item--active');
-            var navList = document.querySelector('.ns-acc-nav__list');
-            if (activeTab && navList && window.innerWidth <= 991) {
-                var scrollPos = activeTab.offsetLeft - (navList.clientWidth / 2) + (activeTab.clientWidth / 2);
-                navList.scrollTo({ left: scrollPos, behavior: 'smooth' });
-            }
-        });
-        </script>
-    <?php endif;
+    if ( ! function_exists( 'is_account_page' ) || ! is_account_page() ) return;
+    ?>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var activeTab = document.querySelector('.ns-acc-nav__item--active');
+        var navList   = document.querySelector('.ns-acc-nav__list');
+        if (activeTab && navList && window.innerWidth <= 991) {
+            var scrollPos = activeTab.offsetLeft - (navList.clientWidth / 2) + (activeTab.clientWidth / 2);
+            navList.scrollTo({ left: scrollPos, behavior: 'smooth' });
+        }
+    });
+    </script>
+    <?php
 }
 
 
+/* =========================================================
+   08. CART — اسکریپت دکمه‌های +/-
+   ========================================================= */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/**
- * ۲. اسکریپت دکمه‌های +/- (فقط در صفحه سبد خرید) — نسخه اصلاح‌شده
- * این نسخه از trigger('change') روی input استفاده نمی‌کنه تا از دوبار اعمال شدن جلوگیری بشه.
- */
 add_action( 'wp_footer', 'ns_cart_plus_minus_script', 100 );
 function ns_cart_plus_minus_script() {
-    if ( ! function_exists( 'is_cart' ) || ! is_cart() ) {
-        return;
-    }
+    if ( ! function_exists( 'is_cart' ) || ! is_cart() ) return;
     ?>
     <script>
     (function($) {
@@ -641,7 +646,6 @@ function ns_cart_plus_minus_script() {
 
         $(document).ready(function() {
 
-            // جلوگیری از هر اسکریپت دیگه‌ای که بخواد روی qty تغییر بده
             $(document).off('click.nsQty', '.ns-qty-btn.ns-plus');
             $(document).off('click.nsQty', '.ns-qty-btn.ns-minus');
 
@@ -650,12 +654,12 @@ function ns_cart_plus_minus_script() {
                 e.preventDefault();
                 e.stopImmediatePropagation();
 
-                var $btn = $(this);
+                var $btn   = $(this);
                 var $input = $btn.closest('.ns-qty-box').find('input.qty');
                 if (!$input.length) return;
 
-                var val = parseInt($input.val(), 10) || 1;
-                var max = parseInt($input.attr('max'), 10);
+                var val  = parseInt($input.val(), 10) || 1;
+                var max  = parseInt($input.attr('max'), 10);
                 var step = parseInt($input.attr('step'), 10) || 1;
 
                 if (!isNaN(max) && max > 0 && val >= max) return;
@@ -663,7 +667,6 @@ function ns_cart_plus_minus_script() {
                 var newVal = val + step;
                 if (!isNaN(max) && max > 0 && newVal > max) newVal = max;
 
-                // مقدار جدید رو مستقیم ست می‌کنیم، بدون change تا آپدیت خودکار دوبار اجرا نشه
                 $input.val(newVal);
                 nsTriggerUpdateCart();
                 nsRefreshQtyButtons();
@@ -674,12 +677,12 @@ function ns_cart_plus_minus_script() {
                 e.preventDefault();
                 e.stopImmediatePropagation();
 
-                var $btn = $(this);
+                var $btn   = $(this);
                 var $input = $btn.closest('.ns-qty-box').find('input.qty');
                 if (!$input.length) return;
 
-                var val = parseInt($input.val(), 10) || 1;
-                var min = parseInt($input.attr('min'), 10) || 1;
+                var val  = parseInt($input.val(), 10) || 1;
+                var min  = parseInt($input.attr('min'), 10) || 1;
                 var step = parseInt($input.attr('step'), 10) || 1;
 
                 if (val <= min) return;
@@ -692,7 +695,6 @@ function ns_cart_plus_minus_script() {
                 nsRefreshQtyButtons();
             });
 
-            // آپدیت سبد رو با debounce صدا می‌زنیم تا همون اسکریپت اصلی شما کار کنه
             var nsUpdateTimer = null;
             function nsTriggerUpdateCart() {
                 if (nsUpdateTimer) clearTimeout(nsUpdateTimer);
@@ -701,10 +703,9 @@ function ns_cart_plus_minus_script() {
                 }, 500);
             }
 
-            // فعال/غیرفعال کردن دکمه‌ها
             function nsRefreshQtyButtons() {
                 $('.ns-qty-box').each(function() {
-                    var $box = $(this);
+                    var $box   = $(this);
                     var $input = $box.find('input.qty');
                     if (!$input.length) return;
 
@@ -727,131 +728,19 @@ function ns_cart_plus_minus_script() {
             });
             $(document).on('change', '.ns-qty-box input.qty', nsRefreshQtyButtons);
         });
-
     })(jQuery);
     </script>
     <?php
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* =====================================================
-   ورود / ثبت‌نام با پیامک (OTP) — طراحی یاس بنفش
-   فروشگاه لباس زنانه | رنگ اصلی: #7e52a0
-===================================================== */
-
-if ( ! defined( 'ABSPATH' ) ) exit;
+/* =========================================================
+   09. OTP LOGIN
+   ========================================================= */
 
 /**
- * ۱. بارگذاری CSS اختصاصی OTP فقط در صفحه حساب کاربری (وقتی لاگین نیست)
+ * بارگذاری CSS اختصاصی صفحه OTP
+ * (فقط وقتی کاربر لاگین نیست و در صفحه حساب کاربری است)
  */
 add_action( 'wp_enqueue_scripts', 'ns_otp_enqueue_assets', 1000 );
 function ns_otp_enqueue_assets() {
@@ -859,519 +748,15 @@ function ns_otp_enqueue_assets() {
     if ( is_user_logged_in() ) return;
 
     wp_enqueue_style(
-        'ns-vazirmatn-font',
-        'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css',
-        array(),
-        '33.003'
+        'ns-otp-login',
+        get_template_directory_uri() . '/assets/css/otp/_otp-login.css',
+        array( 'nasim-main' ),
+        '1.0.0'
     );
-
-    $css = "
-        /* ====== پایه ====== */
-        .ns-otp-wrap {
-            --ns-primary: #7e52a0;
-            --ns-primary-dark: #654080;
-            --ns-primary-light: #f3edf8;
-            --ns-primary-soft: #faf6fd;
-            --ns-accent: #c9a7e0;
-            --ns-text: #2d2238;
-            --ns-text-muted: #8b7fa0;
-            --ns-border: #e8dff0;
-            --ns-error: #c74a6b;
-            --ns-error-bg: #fdf0f3;
-            --ns-success: #5a8a6b;
-            --ns-success-bg: #eff7f1;
-            --ns-radius: 20px;
-
-            max-width: 440px;
-            margin: 40px auto;
-            padding: 40px 32px 32px;
-            background: #fff;
-            border-radius: 28px;
-            box-shadow: 0 20px 60px rgba(126, 82, 160, .12), 0 4px 16px rgba(126, 82, 160, .06);
-            font-family: 'Vazirmatn', Tahoma, sans-serif;
-            direction: rtl;
-            text-align: right;
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* المان تزئینی گل یاس در پس‌زمینه */
-        .ns-otp-wrap::before {
-            content: '';
-            position: absolute;
-            top: -60px;
-            left: -60px;
-            width: 180px;
-            height: 180px;
-            background: radial-gradient(circle, var(--ns-primary-light) 0%, transparent 70%);
-            border-radius: 50%;
-            pointer-events: none;
-        }
-        .ns-otp-wrap::after {
-            content: '';
-            position: absolute;
-            bottom: -80px;
-            right: -80px;
-            width: 220px;
-            height: 220px;
-            background: radial-gradient(circle, rgba(201, 167, 224, .25) 0%, transparent 70%);
-            border-radius: 50%;
-            pointer-events: none;
-        }
-        .ns-otp-wrap > * { position: relative; z-index: 1; }
-        .ns-otp-wrap * { box-sizing: border-box; }
-
-        /* ====== لوگو / گل یاس ====== */
-        .ns-otp-logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 76px;
-            height: 76px;
-            margin: 0 auto 22px;
-            background: linear-gradient(135deg, var(--ns-primary) 0%, var(--ns-accent) 100%);
-            border-radius: 50%;
-            box-shadow: 0 8px 24px rgba(126, 82, 160, .25);
-            color: #fff;
-            position: relative;
-        }
-        .ns-otp-logo::before {
-            content: '';
-            position: absolute;
-            inset: -6px;
-            border-radius: 50%;
-            border: 1.5px dashed var(--ns-accent);
-            opacity: .6;
-            animation: ns-otp-spin 24s linear infinite;
-        }
-        @keyframes ns-otp-spin {
-            to { transform: rotate(360deg); }
-        }
-        .ns-otp-logo svg { width: 34px; height: 34px; }
-
-        /* ====== عنوان ====== */
-        .ns-otp-title {
-            font-size: 22px;
-            font-weight: 800;
-            margin: 0 0 8px;
-            color: var(--ns-text);
-            text-align: center;
-            letter-spacing: -.3px;
-        }
-        .ns-otp-sub {
-            font-size: 13px;
-            color: var(--ns-text-muted);
-            margin: 0 0 28px;
-            text-align: center;
-            line-height: 1.9;
-        }
-
-        /* ====== خط تزئینی با گل ====== */
-        .ns-otp-divider {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            margin: 0 0 24px;
-            color: var(--ns-accent);
-        }
-        .ns-otp-divider::before,
-        .ns-otp-divider::after {
-            content: '';
-            height: 1px;
-            width: 40px;
-            background: linear-gradient(to right, transparent, var(--ns-border), transparent);
-        }
-        .ns-otp-divider svg { width: 18px; height: 18px; }
-
-        /* ====== فیلدها ====== */
-        .ns-otp-field { margin-bottom: 18px; }
-        .ns-otp-field label {
-            display: block;
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--ns-text);
-            margin-bottom: 9px;
-            padding-right: 4px;
-        }
-        .ns-otp-input {
-            width: 100%;
-            height: 54px;
-            border: 1.5px solid var(--ns-border);
-            border-radius: var(--ns-radius);
-            padding: 0 18px;
-            font-size: 16px;
-            font-family: inherit;
-            font-weight: 500;
-            color: var(--ns-text);
-            background: var(--ns-primary-soft);
-            transition: border-color .2s, background .2s, box-shadow .2s;
-            direction: ltr;
-            text-align: center;
-            letter-spacing: 2px;
-        }
-        .ns-otp-input::placeholder {
-            color: #c9bfd6;
-            letter-spacing: 1px;
-        }
-        .ns-otp-input:focus {
-            outline: none;
-            border-color: var(--ns-primary);
-            background: #fff;
-            box-shadow: 0 0 0 4px rgba(126, 82, 160, .1);
-        }
-        .ns-otp-input.is-error {
-            border-color: var(--ns-error);
-            background: var(--ns-error-bg);
-            box-shadow: 0 0 0 4px rgba(199, 74, 107, .08);
-        }
-        .ns-otp-input.is-code {
-            font-size: 22px;
-            font-weight: 700;
-            letter-spacing: 10px;
-            padding-right: 22px;
-        }
-
-        /* ====== دکمه اصلی ====== */
-        .ns-otp-btn {
-            width: 100%;
-            height: 54px;
-            border: none;
-            border-radius: var(--ns-radius);
-            background: linear-gradient(135deg, var(--ns-primary) 0%, var(--ns-primary-dark) 100%);
-            color: #fff;
-            font-size: 15px;
-            font-weight: 700;
-            font-family: inherit;
-            cursor: pointer;
-            transition: transform .15s, box-shadow .2s, opacity .15s;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 6px 20px rgba(126, 82, 160, .28);
-            position: relative;
-            overflow: hidden;
-        }
-        .ns-otp-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
-            transition: left .6s;
-        }
-        .ns-otp-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 10px 26px rgba(126, 82, 160, .35);
-        }
-        .ns-otp-btn:hover::before { left: 100%; }
-        .ns-otp-btn:active { transform: translateY(0); }
-        .ns-otp-btn:disabled {
-            opacity: .6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* ====== پیام ====== */
-        .ns-otp-msg {
-            display: none;
-            padding: 12px 16px;
-            border-radius: 14px;
-            font-size: 13px;
-            margin-bottom: 18px;
-            line-height: 1.8;
-            font-weight: 500;
-            border: 1px solid transparent;
-        }
-        .ns-otp-msg.is-visible {
-            display: block;
-            animation: ns-otp-fadein .3s ease;
-        }
-        @keyframes ns-otp-fadein {
-            from { opacity: 0; transform: translateY(-4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .ns-otp-msg.is-error {
-            background: var(--ns-error-bg);
-            color: var(--ns-error);
-            border-color: rgba(199, 74, 107, .2);
-        }
-        .ns-otp-msg.is-success {
-            background: var(--ns-success-bg);
-            color: var(--ns-success);
-            border-color: rgba(90, 138, 107, .2);
-        }
-
-        /* ====== مراحل ====== */
-        .ns-otp-step { display: none; }
-        .ns-otp-step.is-active {
-            display: block;
-            animation: ns-otp-fadein .35s ease;
-        }
-
-        /* ====== نمایش شماره ====== */
-        .ns-otp-phone-display {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--ns-primary);
-            margin-bottom: 22px;
-            padding: 14px 18px;
-            background: var(--ns-primary-light);
-            border-radius: var(--ns-radius);
-            direction: ltr;
-            letter-spacing: 1px;
-        }
-        .ns-otp-phone-display button {
-            background: #fff;
-            border: 1px solid var(--ns-border);
-            color: var(--ns-primary);
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            padding: 5px 12px;
-            border-radius: 10px;
-            transition: background .15s;
-        }
-        .ns-otp-phone-display button:hover {
-            background: var(--ns-primary);
-            color: #fff;
-            border-color: var(--ns-primary);
-        }
-
-        /* ====== دکمه بازگشت ====== */
-        .ns-otp-back {
-            background: none;
-            border: none;
-            color: var(--ns-text-muted);
-            font-size: 13px;
-            font-family: inherit;
-            cursor: pointer;
-            padding: 8px 0;
-            margin-top: 12px;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            transition: color .15s;
-            width: 100%;
-            justify-content: center;
-        }
-        .ns-otp-back:hover { color: var(--ns-primary); }
-        .ns-otp-back svg { width: 14px; height: 14px; }
-
-        /* ====== ارسال مجدد ====== */
-        .ns-otp-resend {
-            text-align: center;
-            margin-top: 14px;
-            font-size: 13px;
-            color: var(--ns-text-muted);
-        }
-        .ns-otp-resend button {
-            background: none;
-            border: none;
-            color: var(--ns-primary);
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            padding: 0 4px;
-            transition: opacity .15s;
-        }
-        .ns-otp-resend button:hover:not(:disabled) { text-decoration: underline; }
-        .ns-otp-resend button:disabled {
-            color: #c9bfd6;
-            cursor: not-allowed;
-        }
-
-        /* ====== لودر ====== */
-        .ns-otp-loader {
-            width: 18px;
-            height: 18px;
-            border: 2px solid rgba(255,255,255,.4);
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: ns-otp-spin .8s linear infinite;
-            display: none;
-        }
-        .ns-otp-btn.is-loading .ns-otp-loader { display: inline-block; }
-        .ns-otp-btn.is-loading .ns-otp-btn-text { opacity: .7; }
-
-        /* ====== ریسپانسیو ====== */
-        @media (max-width: 768px) {
-            .ns-otp-wrap {
-                margin: 20px 16px;
-                padding: 32px 24px 26px;
-                border-radius: 24px;
-            }
-            .ns-otp-title { font-size: 20px; }
-            .ns-otp-input { height: 50px; font-size: 15px; }
-            .ns-otp-input.is-code { font-size: 20px; letter-spacing: 8px; }
-            .ns-otp-btn { height: 50px; font-size: 14px; }
-            .ns-otp-logo { width: 68px; height: 68px; }
-            .ns-otp-logo svg { width: 30px; height: 30px; }
-        }
-
-        @media (max-width: 400px) {
-            .ns-otp-wrap { padding: 26px 18px 22px; }
-            .ns-otp-sub { font-size: 12px; }
-            .ns-otp-input.is-code { letter-spacing: 6px; font-size: 18px; }
-        }
-
-
-
-/* ====== هدر فانتزی تمام‌عرض ====== */
-.ns-otp-wrap {
-    padding: 0 0 32px !important;
-    overflow: hidden;
-}
-
-.ns-otp-hero {
-    position: relative;
-    width: 100%;
-    min-height: 220px;
-    border-radius: 28px 28px 0 0;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    isolation: isolate;
-}
-
-/* پس‌زمینه SVG */
-.ns-hero-bg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-}
-
-/* محتوای روی هدر */
-.ns-hero-content {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    padding: 32px 24px 48px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-}
-
-/* گل سه‌بعدی بزرگ */
-.ns-hero-flower {
-    width: 78px;
-    height: 78px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 4px;
-    animation: ns-hero-float 6s ease-in-out infinite;
-    filter: drop-shadow(0 6px 14px rgba(58, 31, 77, 0.35));
-}
-.ns-hero-flower svg {
-    width: 100%;
-    height: 100%;
-}
-@keyframes ns-hero-float {
-    0%, 100% { transform: translateY(0) rotate(-2deg); }
-    50%      { transform: translateY(-6px) rotate(2deg); }
-}
-
-/* عنوان */
-.ns-hero-title {
-    font-size: 22px;
-    font-weight: 800;
-    color: #fff;
-    margin: 0;
-    letter-spacing: -.3px;
-    text-shadow: 0 2px 8px rgba(58, 31, 77, 0.3);
-}
-
-/* زیرعنوان */
-.ns-hero-sub {
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.92);
-    margin: 0;
-    line-height: 1.9;
-    text-shadow: 0 1px 4px rgba(58, 31, 77, 0.25);
-}
-
-/* قوس پایین هدر */
-.ns-hero-curve {
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    width: 100%;
-    height: 32px;
-    z-index: 1;
-    pointer-events: none;
-}
-
-/* بدنه فرم (زیر هدر) */
-.ns-otp-wrap > .ns-otp-msg,
-.ns-otp-wrap > .ns-otp-step {
-    padding-left: 32px;
-    padding-right: 32px;
-}
-.ns-otp-wrap > .ns-otp-msg {
-    margin-top: 20px;
-}
-.ns-otp-wrap > .ns-otp-step:first-of-type {
-    margin-top: 8px;
-}
-
-/* حذف دایره‌های پس‌زمینه قبلی (چون هدر جایگزین شده) */
-.ns-otp-wrap::before,
-.ns-otp-wrap::after {
-    display: none !important;
-}
-
-/* ====== ریسپانسیو ====== */
-@media (max-width: 768px) {
-    .ns-otp-hero {
-        min-height: 200px;
-        border-radius: 24px 24px 0 0;
-    }
-    .ns-hero-content { padding: 28px 20px 44px; gap: 10px; }
-    .ns-hero-flower { width: 68px; height: 68px; }
-    .ns-hero-title { font-size: 20px; }
-    .ns-hero-sub { font-size: 12px; }
-    .ns-otp-wrap > .ns-otp-msg,
-    .ns-otp-wrap > .ns-otp-step {
-        padding-left: 24px;
-        padding-right: 24px;
-    }
-}
-
-@media (max-width: 400px) {
-    .ns-otp-hero { min-height: 180px; }
-    .ns-hero-content { padding: 24px 16px 40px; }
-    .ns-hero-flower { width: 60px; height: 60px; }
-    .ns-hero-title { font-size: 18px; }
-    .ns-otp-wrap > .ns-otp-msg,
-    .ns-otp-wrap > .ns-otp-step {
-        padding-left: 20px;
-        padding-right: 20px;
-    }
-}
-        
-    ";
-
-    wp_register_style( 'ns-otp-inline', false );
-    wp_enqueue_style( 'ns-otp-inline' );
-    wp_add_inline_style( 'ns-otp-inline', $css );
 }
 
 /**
- * ۲. هندلر AJAX: ارسال کد OTP
+ * AJAX: ارسال کد OTP
  */
 add_action( 'wp_ajax_nopriv_ns_otp_send', 'ns_otp_ajax_send' );
 add_action( 'wp_ajax_ns_otp_send',        'ns_otp_ajax_send' );
@@ -1405,7 +790,7 @@ function ns_otp_ajax_send() {
 }
 
 /**
- * ۳. هندلر AJAX: تأیید کد OTP
+ * AJAX: تأیید کد OTP
  */
 add_action( 'wp_ajax_nopriv_ns_otp_verify', 'ns_otp_ajax_verify' );
 add_action( 'wp_ajax_ns_otp_verify',        'ns_otp_ajax_verify' );
@@ -1453,7 +838,7 @@ function ns_otp_ajax_verify() {
 }
 
 /**
- * ۴. پیدا کردن یا ساخت کاربر
+ * پیدا کردن یا ساخت کاربر با شماره موبایل
  */
 function ns_otp_find_or_create_user( $phone ) {
     $users = get_users( array(
@@ -1490,11 +875,280 @@ function ns_otp_find_or_create_user( $phone ) {
 }
 
 /**
- * ۵. mock پیامک
+ * Mock پیامک (فقط در WP_DEBUG)
  */
 add_action( 'ns_otp_send_sms', 'ns_otp_mock_sms_sender', 10, 2 );
 function ns_otp_mock_sms_sender( $phone, $code ) {
     if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
         error_log( "[NS OTP MOCK] To: {$phone} | Code: {$code}" );
     }
+}
+
+
+
+
+/* =========================================================
+   10. SEARCH — جستجوی محصولات (دسکتاپ و موبایل)
+   ========================================================= */
+
+/**
+ * اضافه کردن محصولات ووکامرس به جستجوی پیش‌فرض وردپرس
+ * (بدون این کد، سرچ فقط توی نوشته‌های معمولی می‌گرده)
+ */
+add_filter( 'pre_get_posts', 'ns_include_products_in_search' );
+function ns_include_products_in_search( $query ) {
+    if ( $query->is_search && ! is_admin() && $query->is_main_query() ) {
+        $query->set( 'post_type', array( 'post', 'product' ) );
+    }
+    return $query;
+}
+
+
+/**
+ * ۱. اسکریپت AJAX جستجوی زنده (دسکتاپ + موبایل)
+ * - تایمر جدا برای هر فیلد (بدون تداخل)
+ * - استفاده از admin-ajax.php و WP_Query
+ * - نمایش قیمت و تصویر
+ */
+add_action( 'wp_footer', 'ns_ajax_search_script', 100 );
+function ns_ajax_search_script() {
+    if ( is_admin() ) return;
+    ?>
+    <script>
+    (function($) {
+        if (typeof jQuery === 'undefined') return;
+
+        $(document).ready(function() {
+
+            // ── تابع جستجو ──
+            function doSearch($target, query) {
+                if (!query || query.length < 2) {
+                    $target.hide().empty();
+                    return;
+                }
+
+                // نمایش لودینگ
+                $target.html('<div class="ns-search-loading">در حال جستجو...</div>').show();
+
+                $.ajax({
+                    url: '<?php echo esc_url( admin_url( "admin-ajax.php" ) ); ?>',
+                    type: 'POST',
+                    data: {
+                        action: 'ns_custom_product_search',
+                        keyword: query
+                    },
+                    dataType: 'json',
+                    success: function(response) {
+                        if (!response || !response.success || !response.data || response.data.length === 0) {
+                            $target.html('<div class="ns-no-result">محصولی یافت نشد</div>').show();
+                            return;
+                        }
+
+                        var html = '';
+                        $.each(response.data, function(index, product) {
+                            html += '<a href="' + product.url + '" class="ns-search-item">';
+                            if (product.image) {
+                                html += '<img src="' + product.image + '" alt="' + product.title + '">';
+                            }
+                            html += '<div class="ns-search-info">';
+                            html += '<h4>' + product.title + '</h4>';
+                            if (product.price) {
+                                html += '<div class="ns-search-price">' + product.price + '</div>';
+                            }
+                            html += '</div></a>';
+                        });
+
+                        var allUrl = '/?s=' + encodeURIComponent(query) + '&post_type=product';
+                        html += '<a href="' + allUrl + '" class="ns-search-all-btn">مشاهده همه نتایج</a>';
+
+                        $target.html(html).show();
+                    },
+                    error: function() {
+                        $target.html('<div class="ns-no-result">خطا در جستجو</div>').show();
+                    }
+                });
+            }
+
+            // ── تایمر جدا برای دسکتاپ ──
+            var desktopTimer = null;
+            $('.desktop-search .ns-search-input').on('input', function() {
+                var $input = $(this);
+                var query = $input.val().trim();
+                var $target = $input.closest('.desktop-search').find('.ns-search-results');
+
+                clearTimeout(desktopTimer);
+                desktopTimer = setTimeout(function() {
+                    doSearch($target, query);
+                }, 400);
+            });
+
+            // ── تایمر جدا برای موبایل ──
+            var mobileTimer = null;
+            $('.msf-input').on('input', function() {
+                var $input = $(this);
+                var query = $input.val().trim();
+                var $target = $('.msf-results');
+
+                clearTimeout(mobileTimer);
+                mobileTimer = setTimeout(function() {
+                    doSearch($target, query);
+                }, 400);
+            });
+
+            // ── بستن نتایج دسکتاپ با کلیک بیرون ──
+            $(document).on('click', function(e) {
+                if (!$(e.target).closest('.desktop-search').length) {
+                    $('.desktop-search .ns-search-results').hide();
+                }
+            });
+
+            // ── Escape برای بستن ──
+            $(document).on('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    $('.desktop-search .ns-search-results').hide();
+                }
+            });
+        });
+    })(jQuery);
+    </script>
+    <?php
+}
+
+
+/**
+ * ۲. هندلر AJAX: جستجوی محصولات با WP_Query
+ * - برمی‌گردونه: title, url, image, price
+ */
+add_action( 'wp_ajax_ns_custom_product_search', 'ns_custom_product_search_handler' );
+add_action( 'wp_ajax_nopriv_ns_custom_product_search', 'ns_custom_product_search_handler' );
+function ns_custom_product_search_handler() {
+    $keyword = isset( $_POST['keyword'] ) ? sanitize_text_field( wp_unslash( $_POST['keyword'] ) ) : '';
+
+    if ( empty( $keyword ) || mb_strlen( $keyword ) < 2 ) {
+        wp_send_json_error( 'عبارت جستجو خیلی کوتاه است.' );
+    }
+
+    $args = array(
+        'post_type'      => 'product',
+        'post_status'    => 'publish',
+        's'              => $keyword,
+        'posts_per_page' => 6,
+        'no_found_rows'  => true, // بهینه‌سازی
+    );
+
+    $query   = new WP_Query( $args );
+    $results = array();
+
+    if ( $query->have_posts() ) {
+        while ( $query->have_posts() ) {
+            $query->the_post();
+            global $product;
+
+            $results[] = array(
+                'title' => get_the_title(),
+                'url'   => get_permalink(),
+                'image' => get_the_post_thumbnail_url( get_the_ID(), 'thumbnail' ),
+                'price' => $product ? $product->get_price_html() : '',
+            );
+        }
+        wp_reset_postdata();
+    }
+
+    wp_send_json_success( $results );
+}
+
+
+/**
+ * اسکریپت باز/بسته کردن اورلی جستجوی موبایل
+ * (دکمه ذره‌بین → باز شدن اورلی → فوکوس روی input)
+ */
+add_action( 'wp_footer', 'ns_mobile_search_overlay_script', 99 );
+function ns_mobile_search_overlay_script() {
+    ?>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const trigger = document.querySelector('.mobile-search-trigger');
+        const overlay = document.querySelector('.mobile-search-overlay');
+        const closeBtn = document.querySelector('.msf-close');
+        const input = document.querySelector('.msf-input');
+
+        if (!trigger || !overlay) return;
+
+        // باز کردن اورلی
+        trigger.addEventListener('click', function () {
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            // فوکوس روی input بعد از انیمیشن
+            setTimeout(function () {
+                if (input) input.focus();
+            }, 300);
+        });
+
+        // بستن اورلی
+        function closeOverlay() {
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', closeOverlay);
+        }
+
+        // بستن با Escape
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && overlay.classList.contains('active')) {
+                closeOverlay();
+            }
+        });
+    });
+    </script>
+    <?php
+}
+
+
+
+/**
+ * نمایش خطای فیلد تلفن فقط بعد از کلیک روی «ثبت سفارش»
+ * (وقتی شماره وارد نشده باشه)
+ */
+add_action( 'wp_footer', 'ns_phone_error_on_submit', 100 );
+function ns_phone_error_on_submit() {
+    if ( ! is_checkout() ) return;
+    ?>
+    <script>
+    jQuery(document).ready(function($) {
+
+        // ── فقط وقتی فرم سابمیت شد و خطا داد ──
+        $(document).on('checkout_error', function() {
+            var $phone = $('#billing_phone');
+            var $row = $phone.closest('.form-row');
+
+            if ($phone.val().trim() === '') {
+                // شماره خالی: قرمز کن
+                $row.removeClass('woocommerce-validated').addClass('woocommerce-invalid woocommerce-invalid-required-field');
+            } else {
+                // شماره پر: پاک کن
+                $row.removeClass('woocommerce-invalid woocommerce-invalid-required-field').addClass('woocommerce-validated');
+            }
+        });
+
+        // ── وقتی کاربر شروع کرد به تایپ، خطا رو پاک کن ──
+        $(document).on('input', '#billing_phone', function() {
+            var $row = $(this).closest('.form-row');
+            if ($(this).val().trim() !== '') {
+                $row.removeClass('woocommerce-invalid woocommerce-invalid-required-field').addClass('woocommerce-validated');
+            }
+        });
+
+        // ── بعد از آپدیت Checkout (مثلاً تغییر روش ارسال)، خطا رو پاک کن ──
+        $(document.body).on('updated_checkout', function() {
+            var $phone = $('#billing_phone');
+            var $row = $phone.closest('.form-row');
+            if ($phone.val().trim() !== '') {
+                $row.removeClass('woocommerce-invalid woocommerce-invalid-required-field');
+            }
+        });
+    });
+    </script>
+    <?php
 }

@@ -1,0 +1,308 @@
+/* =========================================================
+   WOOCOMMERCE — OFFCANVAS FILTER
+   ========================================================= */
+
+/* --- Offcanvas panel --- */
+.ns-offcanvas-filter {
+    position: fixed;
+    top: 0;
+    right: -350px;
+    width: 320px;
+    height: 100vh;
+    background: #fff;
+    z-index: 100001;
+    transition: right 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    direction: rtl;
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1);
+}
+
+.ns-offcanvas-filter.active {
+    right: 0;
+}
+
+/* --- Header --- */
+.ns-filter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #f0f0f0;
+    background: var(--soft-lilac-bg);
+}
+
+.ns-filter-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--primary-color);
+    margin: 0;
+}
+
+.ns-filter-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #888;
+    cursor: pointer;
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+}
+
+.ns-filter-close:hover {
+    color: var(--danger-color);
+    background: rgba(231, 76, 60, 0.1);
+}
+
+/* --- Content --- */
+.ns-filter-content {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.ns-filter-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 100000;
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.3s;
+    backdrop-filter: blur(3px);
+}
+
+.ns-filter-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* =========================================================
+   CUSTOM FILTER FORM
+   ========================================================= */
+.ns-custom-filter-form {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    text-align: right;
+}
+
+.ns-filter-group label {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--primary-color);
+    margin-bottom: 15px;
+}
+
+.ns-filter-group label::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--secondary-color);
+    border-radius: 50%;
+    margin-left: 8px;
+}
+
+.ns-custom-select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #444;
+    background: #fff;
+    cursor: pointer;
+    outline: none;
+    appearance: auto;
+    -webkit-appearance: auto;
+    transition: 0.3s;
+}
+
+.ns-custom-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--glow-color);
+}
+
+/* --- Price inputs --- */
+.ns-price-inputs {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    direction: rtl;
+}
+
+.ns-price-inputs input {
+    width: 45%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    text-align: center;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: 0.3s;
+}
+
+.ns-price-inputs input:focus {
+    border-color: var(--primary-color);
+}
+
+.ns-price-inputs span {
+    font-size: 13px;
+    color: #888;
+    font-weight: bold;
+}
+
+/* --- Action buttons --- */
+.ns-filter-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.ns-filter-submit,
+.woof_submit_search_form {
+    background: var(--primary-color) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 12px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    transition: 0.3s !important;
+    font-family: inherit !important;
+    box-shadow: 0 4px 15px var(--glow-color) !important;
+    width: 100% !important;
+}
+
+.ns-filter-submit:hover,
+.woof_submit_search_form:hover {
+    background: var(--primary-dark) !important;
+    transform: translateY(-2px);
+}
+
+.ns-filter-reset,
+.woof_reset_search_form {
+    background: #f5f5f5 !important;
+    color: #666 !important;
+    border: 1px solid #ddd !important;
+    border-radius: 12px !important;
+    padding: 10px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    transition: 0.3s !important;
+    text-align: center;
+    text-decoration: none;
+    width: 100% !important;
+    display: block;
+    font-family: inherit !important;
+}
+
+.ns-filter-reset:hover,
+.woof_reset_search_form:hover {
+    background: #e0e0e0 !important;
+    color: var(--text-color) !important;
+}
+
+/* =========================================================
+   HUSKY / WOOF PLUGIN OVERRIDES
+   ========================================================= */
+.woof_container {
+    margin-bottom: 25px !important;
+    padding-bottom: 20px !important;
+    border-bottom: 1px dashed #eee;
+}
+
+.woof_container:last-child {
+    border-bottom: none;
+}
+
+.woof_container h4 {
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    color: var(--text-color) !important;
+    margin-bottom: 15px !important;
+    display: flex;
+    align-items: center;
+}
+
+.woof_container h4::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--primary-color);
+    border-radius: 50%;
+    margin-left: 8px;
+}
+
+.woof_list_checkbox li {
+    margin-bottom: 10px !important;
+}
+
+.woof_checkbox_label {
+    font-size: 13px !important;
+    color: #555 !important;
+    cursor: pointer;
+}
+
+.woof_checkbox_label:hover {
+    color: var(--primary-color) !important;
+}
+
+.woof_checkbox_count {
+    font-size: 11px !important;
+    color: #999 !important;
+    background: #f5f5f5;
+    padding: 2px 6px;
+    border-radius: 10px;
+    margin-right: 5px;
+}
+
+/* --- Range slider (Ion.RangeSlider) --- */
+.irs-bar {
+    background: var(--primary-color) !important;
+    border: none !important;
+}
+
+.irs-slider {
+    border: 2px solid var(--primary-color) !important;
+    background: #fff !important;
+    border-radius: 50% !important;
+    width: 18px !important;
+    height: 18px !important;
+    top: 24px !important;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2) !important;
+    cursor: grab !important;
+}
+
+.irs-from,
+.irs-to,
+.irs-single {
+    background: var(--primary-color) !important;
+    color: #fff !important;
+    font-size: 11px !important;
+    border-radius: 4px !important;
+    font-family: inherit !important;
+}
+
+.irs-from::after,
+.irs-to::after,
+.irs-single::after {
+    border-top-color: var(--primary-color) !important;
+}

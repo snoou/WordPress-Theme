@@ -1,0 +1,270 @@
+/* =========================================================
+   COMPONENT — BEST SELLERS SECTION
+   ========================================================= */
+
+.best-sellers-section {
+    width: 100%;
+    padding: 40px 0 60px;
+    direction: rtl;
+    overflow: hidden;
+}
+
+.bs-container {
+    width: var(--container-width);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 27%;
+    gap: 30px;
+    align-items: stretch;
+    position: relative;
+}
+
+.bs-products-area {
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+}
+
+/* --- Heading --- */
+.bs-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding: 0 4px;
+}
+
+.bs-heading-text {
+    text-align: right;
+}
+
+.bs-mini-title {
+    display: block;
+    font-size: 12px;
+    color: var(--primary-color);
+    margin-bottom: 4px;
+    font-weight: 700;
+}
+
+.bs-heading h2 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.3;
+    font-weight: 800;
+    color: var(--primary-dark);
+}
+
+.bs-heading p {
+    margin: 6px 0 0;
+    color: #9b909d;
+    font-size: 13px;
+}
+
+.bs-see-all {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--primary-color);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.25s ease;
+}
+
+.bs-see-all span {
+    font-size: 18px;
+    transition: transform 0.25s ease;
+}
+
+.bs-see-all:hover {
+    color: var(--primary-dark);
+}
+
+.bs-see-all:hover span {
+    transform: translateX(-4px);
+}
+
+/* --- Slider wrapper --- */
+.bs-slider-wrapper {
+    width: 100%;
+    overflow: hidden;
+    padding-top: 10px;
+    padding-bottom: 20px;
+}
+
+.bsSwiper {
+    overflow: visible;
+}
+
+.bsSwiper .swiper-wrapper {
+    align-items: stretch;
+}
+
+.bsSwiper .swiper-slide {
+    height: auto;
+    display: flex;
+    min-width: 0;
+}
+
+/* --- Banner --- */
+.bs-banner-wrapper {
+    position: relative;
+    z-index: 5;
+    min-width: 0;
+    display: flex;
+    align-items: stretch;
+}
+
+.bs-banner-link {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 430px;
+    overflow: hidden;
+    text-decoration: none;
+    background: var(--soft-lilac-bg);
+    clip-path: polygon(11% 0, 100% 0, 100% 100%, 0 100%, 0 12%);
+}
+
+.bs-banner-img {
+    width: 100%;
+    height: 100%;
+    min-height: 430px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+}
+
+.bs-banner-link:hover .bs-banner-img {
+    transform: scale(1.03);
+}
+
+.bs-banner-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(94, 58, 122, 0.02), rgba(94, 58, 122, 0.35));
+    pointer-events: none;
+}
+
+.bs-banner-content {
+    position: absolute;
+    z-index: 3;
+    right: 22px;
+    bottom: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    color: #fff;
+    direction: rtl;
+}
+
+.bs-banner-content span {
+    font-size: 11px;
+    margin-bottom: 4px;
+    opacity: 0.9;
+}
+
+.bs-banner-content strong {
+    font-size: 24px;
+    font-weight: 900;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+}
+
+.bs-banner-content small {
+    font-size: 10px;
+    margin-top: 4px;
+    opacity: 0.9;
+}
+
+.bs-banner-content b {
+    margin-top: 14px;
+    padding: 7px 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--primary-color);
+    font-size: 10px;
+    font-weight: 800;
+}
+
+/* =========================================================
+   BEST SELLERS — RESPONSIVE
+   ========================================================= */
+@media (max-width: 1199px) {
+    .bs-container {
+        grid-template-columns: minmax(0, 1fr) 29%;
+        gap: 24px;
+    }
+
+    .bs-banner-link,
+    .bs-banner-img {
+        min-height: 390px;
+    }
+
+    .bs-heading h2 {
+        font-size: 23px;
+    }
+}
+
+@media (max-width: 767px) {
+    .best-sellers-section {
+        padding: 30px 0 40px;
+    }
+
+    .bs-container {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .bs-products-area {
+        order: 2;
+        padding-left: 0;
+    }
+
+    .bs-banner-wrapper {
+        order: 1;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .bs-banner-link {
+        min-height: 200px;
+        clip-path: polygon(6% 0, 100% 0, 100% 100%, 0 100%, 0 12%);
+        border-radius: 0 18px 18px 0;
+    }
+
+    .bs-banner-img {
+        min-height: 200px;
+    }
+
+    .bs-banner-content {
+        right: 15px;
+        bottom: 15px;
+    }
+
+    .bs-banner-content strong {
+        font-size: 18px;
+    }
+
+    .bs-banner-content b {
+        margin-top: 8px;
+        padding: 6px 12px;
+        font-size: 9px;
+    }
+
+    .bs-heading {
+        margin-bottom: 16px;
+        align-items: center;
+    }
+
+    .bs-heading h2 {
+        font-size: 21px;
+    }
+
+    .bs-heading p,
+    .bs-see-all {
+        font-size: 11px;
+    }
+}

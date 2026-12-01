@@ -1,0 +1,339 @@
+/* =========================================================
+   WOOCOMMERCE — CHECKOUT PAGE
+   ========================================================= */
+
+.nasim-checkout-page {
+    font-family: 'Vazirmatn', sans-serif !important;
+    background-color: #f9f9f9;
+    padding: 30px 15px;
+    color: var(--text-color);
+}
+
+.nasim-checkout-page * {
+    font-family: 'Vazirmatn', sans-serif !important;
+}
+
+/* --- Layout --- */
+.checkout-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.checkout-details-column {
+    flex: 1 1 60%;
+}
+
+.checkout-review-column {
+    flex: 1 1 35%;
+}
+
+.clean-card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    border: 1px solid var(--border-light);
+    overflow: hidden;
+}
+
+.sticky-card {
+    position: sticky;
+    top: 20px;
+}
+
+.card-header {
+    background: #ffffff;
+    padding: 20px 25px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.card-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--text-color);
+}
+
+.card-body {
+    padding: 25px;
+}
+
+/* --- Form fields --- */
+.woocommerce-checkout .form-row {
+    margin-bottom: 20px;
+}
+
+.woocommerce-checkout label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.woocommerce-checkout label abbr.required {
+    color: var(--danger-color);
+    text-decoration: none;
+    margin-right: 3px;
+}
+
+.woocommerce-checkout input[type="text"],
+.woocommerce-checkout input[type="tel"],
+.woocommerce-checkout textarea,
+.select2-container--default .select2-selection--single {
+    width: 100%;
+    padding: 14px 15px;
+    border: 1px solid #dcdcdc;
+    border-radius: 12px;
+    background-color: #ffffff;
+    font-size: 0.95rem;
+    color: var(--text-color);
+    transition: 0.3s;
+    height: auto !important;
+}
+
+.woocommerce-checkout input:focus,
+.woocommerce-checkout textarea:focus,
+.select2-container--default.select2-container--open .select2-selection--single {
+    outline: none;
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 3px var(--glow-color) !important;
+}
+
+.woocommerce-checkout .form-row-first {
+    width: 48%;
+    float: right;
+}
+
+.woocommerce-checkout .form-row-last {
+    width: 48%;
+    float: left;
+}
+
+.woocommerce-checkout .form-row-wide {
+    width: 100%;
+    clear: both;
+}
+
+/* --- Review table --- */
+.shop_table.woocommerce-checkout-review-order-table {
+    width: 100%;
+    border: none;
+}
+
+.shop_table th,
+.shop_table td {
+    padding: 15px 0;
+    border-top: none;
+    border-bottom: 1px dashed var(--border-light);
+}
+
+.shop_table .order-total th,
+.shop_table .order-total td {
+    border-bottom: none;
+    padding-top: 20px;
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: var(--primary-color);
+}
+
+/* --- Payment --- */
+#payment {
+    background: #fdfdfd;
+    border-radius: 12px;
+    padding: 15px;
+    border: 1px solid var(--border-light);
+    margin-top: 20px;
+}
+
+#payment ul.payment_methods {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-bottom: none;
+}
+
+#place_order {
+    width: 100%;
+    background-color: var(--primary-color);
+    color: #ffffff;
+    padding: 18px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 12px;
+    margin-top: 25px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#place_order:hover {
+    background-color: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px var(--glow-color);
+}
+
+/* --- Hide country field (Iran-only shop) --- */
+#billing_country_field,
+#shipping_country_field {
+    display: none !important;
+}
+
+/* =========================================================
+   CHECKOUT — RESPONSIVE
+   ========================================================= */
+@media (max-width: 768px) {
+    .checkout-grid {
+        flex-direction: column;
+    }
+
+    .checkout-details-column,
+    .checkout-review-column {
+        flex: 1 1 100%;
+    }
+
+    .woocommerce-checkout .form-row-first,
+    .woocommerce-checkout .form-row-last {
+        width: 100%;
+        float: none;
+    }
+
+    .clean-card {
+        border-radius: 12px;
+    }
+}
+
+
+
+
+
+/* =========================================================
+   CHECKOUT — Header search fix
+   ========================================================= */
+
+/* ─── کادر جستجو ─── */
+body.woocommerce-checkout .desktop-search {
+    position: relative !important;
+    width: 220px !important;
+    max-width: 220px !important;
+    flex: 0 0 220px !important;
+    margin-left: 10px !important;
+}
+
+/* ─── input جستجو ─── */
+body.woocommerce-checkout .ns-search-input {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 40px !important;
+    padding: 10px 35px 10px 15px !important;
+    border: 1px solid var(--border-light) !important;
+    border-radius: 30px !important;
+    font-size: 12px !important;
+    background: var(--soft-lilac-bg) !important;
+    outline: none !important;
+    transition: 0.3s !important;
+    box-sizing: border-box !important;
+}
+
+body.woocommerce-checkout .ns-search-input:focus {
+    background: #fff !important;
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 3px var(--glow-color) !important;
+}
+
+/* ─── آیکون جستجو (مشکل اصلی اینجاست) ─── */
+body.woocommerce-checkout .ns-search-icon {
+    position: absolute !important;
+    right: 12px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    color: var(--primary-color) !important;
+    pointer-events: none !important;
+    width: 16px !important;
+    height: 16px !important;
+    z-index: 2 !important;
+    display: block !important;
+}
+
+/* ─── نتایج جستجو ─── */
+body.woocommerce-checkout .ns-search-results {
+    position: absolute !important;
+    top: calc(100% + 10px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: auto !important;
+    z-index: 9999 !important;
+}
+
+
+
+/* =========================================================
+   CHECKOUT — Hide "optional" text on phone field
+   ========================================================= */
+
+/* مخفی کردن کلمه «اختیاری» کنار فیلد تلفن */
+body.woocommerce-checkout #billing_phone_field .optional,
+body.woocommerce-checkout .form-row#billing_phone_field label .optional,
+body.woocommerce-checkout label[for="billing_phone"] .optional,
+body.woocommerce-checkout .woocommerce-input-wrapper + label .optional {
+    display: none !important;
+}
+
+/* اطمینان از نمایش ستاره اجباری */
+body.woocommerce-checkout #billing_phone_field label abbr.required {
+    display: inline !important;
+    color: var(--danger-color, #E74C3C) !important;
+    text-decoration: none !important;
+    border: none !important;
+    margin-right: 3px !important;
+}
+
+
+/* =========================================================
+   CHECKOUT — Phone field: asterisk + red on error
+   ========================================================= */
+
+/* ─── ستاره قرمز کنار لیبل (همیشه) ─── */
+body.woocommerce-checkout #billing_phone_field label abbr.required,
+body.woocommerce-checkout label[for="billing_phone"] abbr.required {
+    display: inline !important;
+    color: var(--danger-color, #E74C3C) !important;
+    text-decoration: none !important;
+    border: none !important;
+    margin-right: 3px !important;
+    font-weight: bold !important;
+}
+
+/* اگه ستاره نبود، با ::after اضافه کن */
+body.woocommerce-checkout #billing_phone_field label:not(:has(abbr.required))::after,
+body.woocommerce-checkout label[for="billing_phone"]:not(:has(abbr.required))::after {
+    content: " *";
+    color: var(--danger-color, #E74C3C);
+    font-weight: bold;
+    margin-right: 3px;
+}
+
+/* ─── حالت خطا: لیبل قرمز ─── */
+/* هر ترکیبی از کلاس‌های خطا رو پوشش می‌ده */
+body.woocommerce-checkout .form-row.woocommerce-invalid label,
+body.woocommerce-checkout .form-row.woocommerce-invalid #billing_phone_field label,
+body.woocommerce-checkout #billing_phone_field.woocommerce-invalid label,
+body.woocommerce-checkout .woocommerce-invalid #billing_phone_field label,
+body.woocommerce-checkout .woocommerce-invalid label[for="billing_phone"],
+body.woocommerce-checkout label[for="billing_phone"].error,
+body.woocommerce-checkout .form-row.woocommerce-invalid label[for="billing_phone"] {
+    color: var(--danger-color, #E74C3C) !important;
+}
+
+/* ─── حالت خطا: border قرمز input ─── */
+body.woocommerce-checkout .form-row.woocommerce-invalid input#billing_phone,
+body.woocommerce-checkout #billing_phone_field.woocommerce-invalid input,
+body.woocommerce-checkout .woocommerce-invalid #billing_phone,
+body.woocommerce-checkout input#billing_phone.woocommerce-invalid,
+body.woocommerce-checkout input#billing_phone.error {
+    border-color: var(--danger-color, #E74C3C) !important;
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.12) !important;
+    outline: none !important;
+}

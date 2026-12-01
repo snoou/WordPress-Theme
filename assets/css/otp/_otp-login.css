@@ -1,0 +1,533 @@
+/* =========================================================
+   OTP LOGIN — Nasim Style
+   (فقط در صفحه حساب کاربری وقتی لاگین نیست لود می‌شه)
+   ⚠️ همه رنگ‌ها از base/_variables.css میان — هیچ رنگ ثابتی اینجا نیست
+   ========================================================= */
+
+/* ═══════════════════════════════════════════════════════════
+   BASE
+   ═══════════════════════════════════════════════════════════ */
+.ns-otp-wrap {
+    /* ─── رنگ‌های اصلی (از base/_variables.css) ─── */
+    --ns-primary: var(--primary-color);
+    --ns-primary-dark: var(--primary-dark);
+    --ns-accent: var(--secondary-color);
+    --ns-primary-light: var(--lilac-light);
+    --ns-primary-soft: var(--lilac-deep-bg);
+    --ns-border: var(--lilac-border);
+
+    /* ─── رنگ‌های متن ─── */
+    --ns-text: var(--text-color);
+    --ns-text-muted: var(--text-muted);
+    --ns-white: var(--white);
+
+    /* ─── رنگ‌های وضعیت ─── */
+    --ns-error: var(--danger-color);
+    --ns-error-bg: var(--danger-bg);
+    --ns-success: var(--success-color);
+    --ns-success-bg: var(--success-bg);
+
+    /* ─── ابعاد ─── */
+    --ns-radius: var(--radius-md);
+
+    max-width: 440px;
+    margin: 40px auto;
+    padding: 40px 32px 32px;
+    background: var(--ns-white);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 20px 60px var(--primary-shadow-md), 0 4px 16px var(--primary-shadow-sm);
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    direction: rtl;
+    text-align: right;
+    position: relative;
+    overflow: hidden;
+}
+
+/* ── المان تزئینی گل یاس ── */
+.ns-otp-wrap::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    left: -60px;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, var(--ns-primary-light) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.ns-otp-wrap::after {
+    content: '';
+    position: absolute;
+    bottom: -80px;
+    right: -80px;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, var(--secondary-shadow) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.ns-otp-wrap > * { position: relative; z-index: 1; }
+.ns-otp-wrap * { box-sizing: border-box; }
+
+/* ═══════════════════════════════════════════════════════════
+   LOGO / JASMINE
+   ═══════════════════════════════════════════════════════════ */
+.ns-otp-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 22px;
+    background: linear-gradient(135deg, var(--ns-primary) 0%, var(--ns-accent) 100%);
+    border-radius: 50%;
+    box-shadow: 0 8px 24px var(--primary-shadow-lg);
+    color: #fff;
+    position: relative;
+}
+.ns-otp-logo::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1.5px dashed var(--ns-accent);
+    opacity: .6;
+    animation: ns-otp-spin 24s linear infinite;
+}
+@keyframes ns-otp-spin {
+    to { transform: rotate(360deg); }
+}
+.ns-otp-logo svg { width: 34px; height: 34px; }
+
+/* ═══════════════════════════════════════════════════════════
+   TITLE
+   ═══════════════════════════════════════════════════════════ */
+.ns-otp-title {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 8px;
+    color: var(--ns-text);
+    text-align: center;
+    letter-spacing: -.3px;
+}
+.ns-otp-sub {
+    font-size: 13px;
+    color: var(--ns-text-muted);
+    margin: 0 0 28px;
+    text-align: center;
+    line-height: 1.9;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DIVIDER
+   ═══════════════════════════════════════════════════════════ */
+.ns-otp-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 0 24px;
+    color: var(--ns-accent);
+}
+.ns-otp-divider::before,
+.ns-otp-divider::after {
+    content: '';
+    height: 1px;
+    width: 40px;
+    background: linear-gradient(to right, transparent, var(--ns-border), transparent);
+}
+.ns-otp-divider svg { width: 18px; height: 18px; }
+
+/* ═══════════════════════════════════════════════════════════
+   FIELDS
+   ═══════════════════════════════════════════════════════════ */
+.ns-otp-field { margin-bottom: 18px; }
+.ns-otp-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ns-text);
+    margin-bottom: 9px;
+    padding-right: 4px;
+}
+.ns-otp-input {
+    width: 100%;
+    height: 54px;
+    border: 1.5px solid var(--ns-border);
+    border-radius: var(--ns-radius);
+    padding: 0 18px;
+    font-size: 16px;
+    font-family: inherit;
+    font-weight: 500;
+    color: var(--ns-text);
+    background: var(--ns-primary-soft);
+    transition: border-color .2s, background .2s, box-shadow .2s;
+    direction: ltr;
+    text-align: center;
+    letter-spacing: 2px;
+}
+.ns-otp-input::placeholder {
+    color: var(--ns-text-muted);
+    opacity: 0.5;
+    letter-spacing: 1px;
+}
+.ns-otp-input:focus {
+    outline: none;
+    border-color: var(--ns-primary);
+    background: var(--ns-white);
+    box-shadow: 0 0 0 4px var(--primary-shadow-sm);
+}
+.ns-otp-input.is-error {
+    border-color: var(--ns-error);
+    background: var(--ns-error-bg);
+    box-shadow: 0 0 0 4px var(--danger-bg);
+}
+.ns-otp-input.is-code {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 10px;
+    padding-right: 22px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PRIMARY BUTTON
+   ═══════════════════════════════════════════════════════════ */
+.ns-otp-btn {
+    width: 100%;
+    height: 54px;
+    border: none;
+    border-radius: var(--ns-radius);
+    background: linear-gradient(135deg, var(--ns-primary) 0%, var(--ns-primary-dark) 100%);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .2s, opacity .15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 6px 20px var(--primary-shadow-md);
+    position: relative;
+    overflow: hidden;
+}
+.ns-otp-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
+    transition: left .6s;
+}
+.ns-otp-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 26px var(--primary-shadow-lg);
+}
+.ns-otp-btn:hover::before { left: 100%; }
+.ns-otp-btn:active { transform: translateY(0); }
+.ns-otp-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MESSAGES
+   ═══════════════════════════════════════════════════════════ */
+.ns-otp-msg {
+    display: none;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    margin-bottom: 18px;
+    line-height: 1.8;
+    font-weight: 500;
+    border: 1px solid transparent;
+}
+.ns-otp-msg.is-visible {
+    display: block;
+    animation: ns-otp-fadein .3s ease;
+}
+@keyframes ns-otp-fadein {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.ns-otp-msg.is-error {
+    background: var(--ns-error-bg);
+    color: var(--ns-error);
+    border-color: var(--danger-bg);
+}
+.ns-otp-msg.is-success {
+    background: var(--ns-success-bg);
+    color: var(--ns-success);
+    border-color: var(--success-bg);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   STEPS
+   ═══════════════════════════════════════════════════════════ */
+.ns-otp-step { display: none; }
+.ns-otp-step.is-active {
+    display: block;
+    animation: ns-otp-fadein .35s ease;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PHONE DISPLAY
+   ═══════════════════════════════════════════════════════════ */
+.ns-otp-phone-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ns-primary);
+    margin-bottom: 22px;
+    padding: 14px 18px;
+    background: var(--ns-primary-light);
+    border-radius: var(--ns-radius);
+    direction: ltr;
+    letter-spacing: 1px;
+}
+.ns-otp-phone-display button {
+    background: var(--ns-white);
+    border: 1px solid var(--ns-border);
+    color: var(--ns-primary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 5px 12px;
+    border-radius: 10px;
+    transition: background .15s;
+}
+.ns-otp-phone-display button:hover {
+    background: var(--ns-primary);
+    color: #fff;
+    border-color: var(--ns-primary);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BACK BUTTON
+   ═══════════════════════════════════════════════════════════ */
+.ns-otp-back {
+    background: none;
+    border: none;
+    color: var(--ns-text-muted);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 8px 0;
+    margin-top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: color .15s;
+    width: 100%;
+    justify-content: center;
+}
+.ns-otp-back:hover { color: var(--ns-primary); }
+.ns-otp-back svg { width: 14px; height: 14px; }
+
+/* ═══════════════════════════════════════════════════════════
+   RESEND
+   ═══════════════════════════════════════════════════════════ */
+.ns-otp-resend {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--ns-text-muted);
+}
+.ns-otp-resend button {
+    background: none;
+    border: none;
+    color: var(--ns-primary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0 4px;
+    transition: opacity .15s;
+}
+.ns-otp-resend button:hover:not(:disabled) { text-decoration: underline; }
+.ns-otp-resend button:disabled {
+    color: var(--ns-text-muted);
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LOADER
+   ═══════════════════════════════════════════════════════════ */
+.ns-otp-loader {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: ns-otp-spin .8s linear infinite;
+    display: none;
+}
+.ns-otp-btn.is-loading .ns-otp-loader { display: inline-block; }
+.ns-otp-btn.is-loading .ns-otp-btn-text { opacity: .7; }
+
+/* ═══════════════════════════════════════════════════════════
+   HERO HEADER (Full-width fancy)
+   ═══════════════════════════════════════════════════════════ */
+.ns-otp-wrap {
+    padding: 0 0 32px !important;
+    overflow: hidden;
+}
+
+.ns-otp-hero {
+    position: relative;
+    width: 100%;
+    min-height: 220px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    isolation: isolate;
+}
+
+/* پس‌زمینه SVG */
+.ns-hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+/* محتوای روی هدر */
+.ns-hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 32px 24px 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+/* گل سه‌بعدی */
+.ns-hero-flower {
+    width: 78px;
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+    animation: ns-hero-float 6s ease-in-out infinite;
+    filter: drop-shadow(0 6px 14px var(--primary-shadow-lg));
+}
+.ns-hero-flower svg {
+    width: 100%;
+    height: 100%;
+}
+@keyframes ns-hero-float {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(-6px) rotate(2deg); }
+}
+
+/* عنوان */
+.ns-hero-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0;
+    letter-spacing: -.3px;
+    text-shadow: 0 2px 8px var(--primary-shadow-lg);
+}
+
+/* زیرعنوان */
+.ns-hero-sub {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.92);
+    margin: 0;
+    line-height: 1.9;
+    text-shadow: 0 1px 4px var(--primary-shadow-md);
+}
+
+/* قوس پایین هدر */
+.ns-hero-curve {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 32px;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* بدنه فرم (زیر هدر) */
+.ns-otp-wrap > .ns-otp-msg,
+.ns-otp-wrap > .ns-otp-step {
+    padding-left: 32px;
+    padding-right: 32px;
+}
+.ns-otp-wrap > .ns-otp-msg {
+    margin-top: 20px;
+}
+.ns-otp-wrap > .ns-otp-step:first-of-type {
+    margin-top: 8px;
+}
+
+/* حذف دایره‌های پس‌زمینه قبلی (چون هدر جایگزین شده) */
+.ns-otp-wrap::before,
+.ns-otp-wrap::after {
+    display: none !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+    .ns-otp-wrap {
+        margin: 20px 16px;
+        padding: 32px 24px 26px;
+        border-radius: var(--radius-md);
+    }
+    .ns-otp-title { font-size: 20px; }
+    .ns-otp-input { height: 50px; font-size: 15px; }
+    .ns-otp-input.is-code { font-size: 20px; letter-spacing: 8px; }
+    .ns-otp-btn { height: 50px; font-size: 14px; }
+    .ns-otp-logo { width: 68px; height: 68px; }
+    .ns-otp-logo svg { width: 30px; height: 30px; }
+
+    .ns-otp-hero {
+        min-height: 200px;
+        border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+    .ns-hero-content { padding: 28px 20px 44px; gap: 10px; }
+    .ns-hero-flower { width: 68px; height: 68px; }
+    .ns-hero-title { font-size: 20px; }
+    .ns-hero-sub { font-size: 12px; }
+    .ns-otp-wrap > .ns-otp-msg,
+    .ns-otp-wrap > .ns-otp-step {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+}
+
+@media (max-width: 400px) {
+    .ns-otp-wrap { padding: 26px 18px 22px; }
+    .ns-otp-sub { font-size: 12px; }
+    .ns-otp-input.is-code { letter-spacing: 6px; font-size: 18px; }
+
+    .ns-otp-hero { min-height: 180px; }
+    .ns-hero-content { padding: 24px 16px 40px; }
+    .ns-hero-flower { width: 60px; height: 60px; }
+    .ns-hero-title { font-size: 18px; }
+    .ns-otp-wrap > .ns-otp-msg,
+    .ns-otp-wrap > .ns-otp-step {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+}

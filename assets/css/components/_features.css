@@ -1,0 +1,126 @@
+/* =========================================================
+   COMPONENT — STORE FEATURES (icons row)
+   ========================================================= */
+
+.store-features-section {
+    position: relative;
+    width: var(--container-width);
+    margin: 40px auto;
+    padding: 32px 5%;
+    background-color: var(--soft-lilac-bg);
+    border-radius: 40px;
+    overflow: hidden;
+}
+
+/* --- Floral decoration --- */
+.feature-floral-decor {
+    position: absolute;
+    bottom: -15px;
+    left: -15px;
+    width: 120px;
+    opacity: 0.7;
+    pointer-events: none;
+    z-index: 1;
+    transform: rotate(-15deg);
+}
+
+/* --- Grid --- */
+.features-container {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    align-items: center;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    justify-content: center;
+    transition: transform 0.3s ease;
+}
+
+.feature-item:hover {
+    transform: translateY(-4px);
+}
+
+.feature-icon img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 6px rgba(126, 82, 160, 0.12));
+}
+
+.feature-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.feature-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--primary-color);
+}
+
+.feature-desc {
+    margin: 0;
+    font-size: 13px;
+    color: #888;
+}
+
+/* =========================================================
+   FEATURES — RESPONSIVE
+   ========================================================= */
+@media (max-width: 992px) {
+    .features-container {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 32px;
+    }
+
+    .feature-item {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 576px) {
+    .store-features-section {
+        border-radius: 24px;
+        padding: 30px 5%;
+        margin: 24px auto;
+    }
+
+    .feature-floral-decor {
+        width: 80px;
+    }
+
+    .features-container {
+        gap: 20px 10px;
+    }
+
+    .feature-item {
+        flex-direction: column;
+        text-align: center;
+        gap: 8px;
+    }
+
+    .feature-text {
+        align-items: center;
+    }
+
+    .feature-icon img {
+        width: 32px;
+        height: 32px;
+    }
+
+    .feature-title {
+        font-size: 13px;
+    }
+
+    .feature-desc {
+        font-size: 11px;
+    }
+}

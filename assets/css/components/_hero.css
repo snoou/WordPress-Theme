@@ -1,0 +1,180 @@
+/* =========================================================
+   COMPONENT — HERO SECTION (Swiper Slider)
+   ========================================================= */
+
+.hero-section {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: visible !important;
+    z-index: 1 !important;
+    min-height: 0 !important;
+    height: auto !important;
+}
+
+.hero-wrapper {
+    width: var(--container-width);
+    margin: 0 auto;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: visible !important;
+    z-index: 1 !important;
+    min-height: 0 !important;
+}
+
+/* --- Swiper container --- */
+.heroSwiper {
+    width: 100%;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2 !important;
+    overflow: hidden !important;
+    background: var(--soft-lilac-bg);
+    border-radius: 26px 18px 30px 20px;
+    box-shadow: 0 18px 45px rgba(126, 82, 160, 0.12), 0 4px 14px rgba(126, 82, 160, 0.06);
+}
+
+.heroSwiper .swiper-slide {
+    width: 100%;
+    position: relative;
+    overflow: hidden !important;
+    border-radius: inherit;
+    background: var(--soft-lilac-bg);
+}
+
+.heroSwiper .swiper-slide::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid rgba(195, 155, 211, 0.5);
+    border-radius: 28px 16px 32px 19px;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.swiper-slide a {
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+/* --- Banner images --- */
+.hero-banner-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    object-fit: cover;
+    transform: none !important;
+    transition: none !important;
+}
+
+.desktop-banner {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2.25 / 1;
+    object-fit: cover;
+}
+
+.mobile-banner {
+    display: none;
+}
+
+/* --- Decorative flowers --- */
+.hero-flower {
+    position: absolute !important;
+    height: auto;
+    object-fit: contain;
+    pointer-events: none !important;
+    user-select: none;
+    z-index: 2147483647 !important;
+    animation: none !important;
+    transition: none !important;
+}
+
+.hero-flower-1 { width: 75px; top: -35px; left: 35px; transform: rotate(-18deg); }
+.hero-flower-2 { width: 90px; top: -25px; right: 70px; transform: rotate(15deg); }
+.hero-flower-3 { width: 70px; left: -25px; top: 42%; transform: rotate(-35deg); }
+.hero-flower-4 { width: 85px; right: -25px; top: 35%; transform: rotate(28deg); }
+.hero-flower-5 { width: 95px; left: 80px; bottom: -35px; transform: rotate(12deg); }
+.hero-flower-6 { width: 72px; right: 130px; bottom: -25px; transform: rotate(-20deg); }
+
+/* --- Pagination --- */
+.swiper-pagination {
+    bottom: 18px !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    z-index: 10 !important;
+}
+
+.swiper-pagination-bullet {
+    width: 7px !important;
+    height: 7px !important;
+    margin: 0 !important;
+    opacity: 1 !important;
+    background: rgba(255, 255, 255, 0.7) !important;
+    transition: none !important;
+}
+
+.swiper-pagination-bullet-active {
+    width: 24px !important;
+    border-radius: 20px !important;
+    background: var(--primary-color) !important;
+    box-shadow: none !important;
+}
+
+/* =========================================================
+   HERO — RESPONSIVE
+   ========================================================= */
+@media (max-width: 768px) {
+    .heroSwiper {
+        border-radius: 21px 15px 25px 17px;
+    }
+
+    .heroSwiper .swiper-slide::before {
+        border-width: 1.5px;
+        border-radius: 23px 14px 27px 16px;
+    }
+
+    .desktop-banner {
+        display: none;
+    }
+
+    .mobile-banner {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+    }
+
+    .hero-flower-1 { width: 45px; top: -17px; left: 0; transform: rotate(-20deg); }
+    .hero-flower-2 { width: 52px; top: -16px; right: 5px; transform: rotate(18deg); }
+    .hero-flower-3 { width: 40px; left: -8px; top: 38%; transform: rotate(-30deg); }
+    .hero-flower-4 { width: 45px; right: -8px; top: 48%; transform: rotate(28deg); }
+    .hero-flower-5 { width: 52px; left: 18px; bottom: -18px; transform: rotate(12deg); }
+    .hero-flower-6 { width: 43px; right: 28px; bottom: -17px; transform: rotate(-18deg); }
+
+    .swiper-pagination {
+        bottom: 14px !important;
+    }
+}
+
+@media (max-width: 420px) {
+    .hero-flower-1 { width: 38px; }
+    .hero-flower-2 { width: 43px; }
+    .hero-flower-3 { width: 33px; left: -6px; }
+    .hero-flower-4 { width: 38px; right: -6px; }
+    .hero-flower-5 { width: 43px; }
+    .hero-flower-6 { width: 35px; }
+}

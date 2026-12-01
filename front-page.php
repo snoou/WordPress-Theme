@@ -816,7 +816,7 @@
 
 
 
-<script>
+<!-- <script>
     document.addEventListener('DOMContentLoaded', function () {
         // ==========================================
         // 1. منطق سایدبار موبایل (باز/بسته شدن و آکاردئون)
@@ -957,7 +957,7 @@
             }
         });
     });
-</script>
+</script> -->
 
 
 <script>

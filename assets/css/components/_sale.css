@@ -1,0 +1,118 @@
+/* =========================================================
+   COMPONENT — SALE PRODUCTS SECTION
+   ========================================================= */
+
+.sale-products-section {
+    width: 100%;
+    padding: 20px 0 60px;
+    direction: rtl;
+    overflow: hidden;
+}
+
+.sale-container {
+    width: var(--container-width);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 27% minmax(0, 1fr);
+    gap: 30px;
+    align-items: stretch;
+    position: relative;
+}
+
+.sale-products-area {
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+}
+
+/* --- Banner (uses shared .bs-banner-* styles) --- */
+.sale-banner-wrapper {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: stretch;
+}
+
+.sale-banner-style {
+    clip-path: polygon(0 0, 89% 0, 100% 12%, 100% 100%, 0 100%);
+}
+
+.sale-banner-style::after {
+    background: linear-gradient(180deg, rgba(94, 58, 122, 0.02), rgba(94, 58, 122, 0.45));
+}
+
+.sale-content-style b {
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--primary-color);
+}
+
+/* --- Nav buttons --- */
+.sale-nav-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.sale-prev,
+.sale-next {
+    position: static !important;
+    width: 32px !important;
+    height: 32px !important;
+    background: var(--soft-lilac-bg);
+    border-radius: 50%;
+    color: var(--primary-color) !important;
+    margin: 0 !important;
+}
+
+.sale-prev::after,
+.sale-next::after {
+    font-size: 12px !important;
+    font-weight: bold;
+}
+
+.sale-prev:hover,
+.sale-next:hover {
+    background: var(--primary-color);
+    color: #fff !important;
+}
+
+/* =========================================================
+   SALE — RESPONSIVE
+   ========================================================= */
+@media (max-width: 1199px) {
+    .sale-container {
+        grid-template-columns: 29% minmax(0, 1fr);
+        gap: 24px;
+    }
+}
+
+@media (max-width: 767px) {
+    .sale-products-section {
+        padding: 10px 0 40px;
+    }
+
+    .sale-container {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .sale-banner-wrapper {
+        order: 1;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .sale-products-area {
+        order: 2;
+        padding-left: 0;
+    }
+
+    .sale-banner-style {
+        clip-path: polygon(0 0, 94% 0, 100% 12%, 100% 100%, 0 100%);
+        border-radius: 18px 0 0 18px;
+    }
+
+    .sale-nav-buttons {
+        display: none;
+    }
+}
