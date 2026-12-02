@@ -5,7 +5,7 @@
 .ns-footer {
     position: relative;
     width: 100%;
-    margin-top: 80px;
+    margin-top: 8px;
     background-color: var(--soft-lilac-bg);
     border-radius: 60px 60px 0 0;
     padding: 70px 0 0;
@@ -167,22 +167,41 @@
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
 }
 
+/* هر ردیف: آیکون + برچسب + مقدار — همه در یک خط */
 .contact-list li {
     display: flex;
+    flex-direction: row;
     align-items: flex-start;
-    gap: 12px;
+    gap: 8px;
     color: #555;
     font-size: 13px;
     line-height: 1.6;
+    text-align: right;
 }
 
 .contact-list svg {
     color: var(--primary-color);
     flex-shrink: 0;
     margin-top: 2px;
+}
+
+/* برچسب کوچک پررنگ کنار آیکون */
+.contact-label {
+    flex-shrink: 0;
+    font-weight: 800;
+    font-size: 12px;
+    color: var(--primary-dark);
+    min-width: 62px;
+    white-space: nowrap;
+}
+
+.contact-value {
+    flex: 1;
+    color: #666;
+    word-break: break-word;
 }
 
 /* --- Trust badges --- */
@@ -245,78 +264,238 @@
 }
 
 /* =========================================================
-   FOOTER — RESPONSIVE
+   FOOTER — RESPONSIVE (موبایل جمع‌وجور و مدرن)
    ========================================================= */
+
 @media (max-width: 992px) {
     .footer-container {
-        grid-template-columns: 1fr 1fr;
-        row-gap: 50px;
+        grid-template-columns: 1.6fr 1fr 1.4fr;
+        gap: 32px;
     }
 }
 
 @media (max-width: 767px) {
     .ns-footer {
-        margin-top: 50px;
-        border-radius: 40px 40px 0 0;
-        padding-top: 50px;
-        padding-bottom: 90px;
+        margin-top: 40px;
+        border-radius: 32px 32px 0 0;
+        padding: 30px 0 0;
     }
 
     .footer-floral-top-right {
-        width: 120px;
-        top: -10px;
-        right: -10px;
+        width: 80px;
+        top: -12px;
+        right: -12px;
+        opacity: 0.55;
     }
 
     .footer-floral-bottom-left {
-        width: 130px;
-        bottom: 120px;
-        left: -20px;
+        width: 90px;
+        bottom: 80px;
+        left: -14px;
+        opacity: 0.55;
     }
 
+    /* گرید ۲ ستونی — کاهش شدید ارتفاع */
     .footer-container {
-        grid-template-columns: 1fr;
-        gap: 40px;
-        padding-bottom: 30px;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px 16px;
+        padding-bottom: 24px;
     }
 
-    .footer-col {
+    /* برند تمام عرض ولی فشرده */
+    .footer-about {
+        grid-column: 1 / -1;
         align-items: center;
         text-align: center;
     }
 
+    .footer-logo {
+        font-size: 20px;
+        margin-bottom: 6px;
+    }
+
     .footer-desc {
+        font-size: 11.5px;
+        line-height: 1.7;
         text-align: center;
+        margin-bottom: 14px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .footer-socials {
+        gap: 8px;
+        justify-content: center;
+    }
+
+    .social-btn {
+        width: 34px;
+        height: 34px;
+    }
+
+    .social-btn svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    /* عنوان‌ها فشرده */
+    .footer-title {
+        font-size: 13px;
+        margin-bottom: 10px;
+        padding-bottom: 6px;
     }
 
     .footer-title::after {
-        left: 50%;
-        transform: translateX(-50%);
+        width: 24px;
+        height: 2px;
+        right: 0;
+        left: auto;
+        transform: none;
+    }
+
+    /* ستون‌های لینک و تماس راست‌چین */
+    .footer-links,
+    .footer-contact {
+        align-items: flex-start;
+        text-align: right;
+    }
+
+    .footer-links li {
+        margin-bottom: 6px;
+    }
+
+    .footer-links a {
+        font-size: 12px;
     }
 
     .footer-links a::before {
         display: none;
     }
 
+    /* ========================================
+       تماس: آیکون + برچسب + مقدار همه در یک خط
+       ارتفاع کم، خوانایی بالا
+       ======================================== */
+    .contact-list {
+        gap: 10px;
+    }
+
     .contact-list li {
-        flex-direction: column;
+        flex-direction: row;
+        align-items: flex-start;
+        flex-wrap: wrap;          /* فقط اگر مقدار خیلی طولانی بود می‌شکند */
+        text-align: right;
+        font-size: 11.5px;
+        line-height: 1.55;
+        gap: 6px;
+        padding-bottom: 6px;
+        border-bottom: 1px dashed rgba(195, 155, 211, 0.25);
+    }
+
+    .contact-list li:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .contact-list svg {
+        width: 14px;
+        height: 14px;
+        margin-top: 2px;
+    }
+
+    .contact-label {
+        font-size: 11px;
+        min-width: 54px;
+    }
+
+    .contact-value {
+        flex: 1 1 100%;           /* مقدار در صورت نیاز به خط بعد می‌رود */
+        min-width: 0;
+        padding-right: 20px;       /* هم‌تراز با متن برچسب */
+        font-size: 11px;
+    }
+
+    /* آدرس که طولانی است فشرده‌تر */
+    .contact-list li:has(.contact-value) {
+        align-content: flex-start;
+    }
+
+    /* نماد اعتماد */
+    .footer-trust {
+        grid-column: 1 / -1;
         align-items: center;
-        gap: 8px;
         text-align: center;
+        margin-top: 4px;
+    }
+
+    .footer-trust .footer-title::after {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
     }
 
     .trust-symbols {
         justify-content: center;
+        gap: 10px;
     }
 
     .enamad-box {
-        width: 100px;
-        height: 100px;
+        width: 64px;
+        height: 64px;
+        border-radius: 12px;
+        padding: 6px;
+    }
+
+    /* کپی‌رایت */
+    .footer-copyright {
+        padding: 12px 0;
     }
 
     .copyright-container {
-        flex-direction: column;
-        gap: 10px;
+        flex-direction: row;
+        justify-content: center;
+        gap: 6px;
         text-align: center;
+        flex-wrap: wrap;
+    }
+
+    .footer-copyright p {
+        font-size: 10.5px;
+    }
+}
+
+/* موبایل خیلی کوچک */
+@media (max-width: 380px) {
+    .footer-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .footer-links,
+    .footer-contact {
+        align-items: center;
+        text-align: center;
+    }
+
+    .contact-list li {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: center;
+        text-align: right;
+        max-width: 260px;
+        margin: 0 auto;
+    }
+
+    .contact-value {
+        flex: 1 1 auto;
+        padding-right: 0;
+    }
+
+    .footer-title::after {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
     }
 }

@@ -1,7 +1,52 @@
-/*
-Theme Name: Nasim Style
-Description: قالب اختصاصی و مینیمال فروشگاه نسیم استایل
-Author: Sajjad Yarahmadi
-Version: 1.0.0
-Text Domain: nasim-style
-*/
+/* =========================================================
+   VAZIRMATN FONT (LOCAL)
+   ========================================================= */
+
+/* وزن معمولی (Regular - 400) */
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('assets/fonts/Vazir.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* وزن مدیوم (Medium - 500) */
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('assets/fonts/Vazir-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* وزن بولد (Bold - 700) */
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('assets/fonts/Vazir-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* وزن لایت (Light - 300) - اگر استفاده می‌کنی */
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('assets/fonts/Vazir-Light.woff2') format('woff2');
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* اعمال فونت به کل سایت */
+body, 
+button, 
+input, 
+select, 
+textarea, 
+h1, h2, h3, h4, h5, h6,
+.ns-footer,
+.footer-logo,
+.footer-title {
+    font-family: 'Vazirmatn', Tahoma, sans-serif !important;
+}

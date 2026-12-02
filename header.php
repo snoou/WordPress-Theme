@@ -129,17 +129,17 @@
         ?>
 
         <a href="<?php echo esc_url(home_url('/')); ?>" class="art-nav-item <?php echo $is_home; ?>">
-            <div class="art-nav-icon"><img src="<?php echo get_template_directory_uri(); ?>/assets/icons/Home.svg"
+            <div class="art-nav-icon"><img src="<?php echo get_template_directory_uri(); ?>/assets/icons/Home.png"
                     alt="خانه" class="mobile-svg-img"></div>
         </a>
         <a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>"
             class="art-nav-item <?php echo $is_shop; ?>">
-            <div class="art-nav-icon"><img src="<?php echo get_template_directory_uri(); ?>/assets/icons/Cate.svg"
+            <div class="art-nav-icon"><img src="<?php echo get_template_directory_uri(); ?>/assets/icons/shop.png"
                     alt="دسته‌بندی" class="mobile-svg-img"></div>
         </a>
         <a href="<?php echo esc_url(wc_get_cart_url()); ?>" class="art-nav-item <?php echo $is_cart; ?>">
             <div class="art-nav-icon position-relative">
-                <img src="<?php echo get_template_directory_uri(); ?>/assets/icons/Cart.svg" alt="سبد خرید"
+                <img src="<?php echo get_template_directory_uri(); ?>/assets/icons/cartshop.png" alt="سبد خرید"
                     class="mobile-svg-img">
                 <?php if ($cart_count > 0): ?>
                     <span class="art-mobile-badge"><?php echo esc_html($cart_count); ?></span>
@@ -148,7 +148,7 @@
         </a>
         <a href="<?php echo esc_url(get_permalink(get_option('woocommerce_myaccount_page_id'))); ?>"
             class="art-nav-item <?php echo $is_account; ?>">
-            <div class="art-nav-icon"><img src="<?php echo get_template_directory_uri(); ?>/assets/icons/Profile.svg"
+            <div class="art-nav-icon"><img src="<?php echo get_template_directory_uri(); ?>/assets/icons/profile.png"
                     alt="پروفایل" class="mobile-svg-img"></div>
         </a>
     </nav>

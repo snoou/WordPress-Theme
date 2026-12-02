@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <title>Nasim Style Boutique Store Icon</title>
+  <g stroke="#FFFFFF" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Boutique roof and sign -->
+    <path d="M92 206 125 112h262l33 94"/>
+    <path d="M112 206h288"/>
+    <!-- Awning -->
+    <path d="M112 206c0 25 19 44 43 44s43-19 43-44c0 25 19 44 43 44s43-19 43-44c0 25 19 44 43 44s43-19 43-44"/>
+    <!-- Store body -->
+    <path d="M132 250v156h248V250"/>
+    <path d="M112 406h288"/>
+    <!-- Display window -->
+    <path d="M158 286h94v120h-94z"/>
+    <path d="M205 286v120"/>
+    <!-- Boutique entrance -->
+    <path d="M278 286h76v120h-76z"/>
+    <path d="M336 348h1"/>
+    <!-- Minimal fashion hanger emblem on sign -->
+    <path d="M216 157c0-10 8-18 18-18s18 8 18 18"/>
+    <path d="m252 157 27 19H189l27-19"/>
+  </g>
+</svg>
