@@ -24,17 +24,10 @@ if ( ! defined( 'ABSPATH' ) ) exit;
    ========================================================= */
 
 /**
- * بارگذاری فونت، Swiper و CSS اصلی قالب
+ * بارگذاری Swiper و CSS اصلی قالب
+ * (کدهای مربوط به فونت CDN حذف شدند تا فونت لوکال از style.css خوانده شود)
  */
 function nasim_enqueue_theme_assets() {
-    // فونت وزیرمتن (CDN)
-    wp_enqueue_style(
-        'vazirmatn',
-        'https://cdn.jsdelivr.net/npm/vazirmatn@33.0.0/Vazirmatn-font-face.css',
-        array(),
-        null
-    );
-
     // Swiper CSS
     wp_enqueue_style(
         'swiper-css',
@@ -47,7 +40,15 @@ function nasim_enqueue_theme_assets() {
     wp_enqueue_style(
         'nasim-main',
         get_template_directory_uri() . '/assets/css/main.css',
-        array( 'vazirmatn', 'swiper-css' ),
+        array( 'swiper-css' ),
+        '1.0.0'
+    );
+    
+    // فایل style.css اصلی قالب (برای فونت لوکال و استایل‌های عمومی)
+    wp_enqueue_style(
+        'nasim-style',
+        get_stylesheet_uri(),
+        array( 'nasim-main' ),
         '1.0.0'
     );
 
@@ -1152,3 +1153,5 @@ function ns_phone_error_on_submit() {
     </script>
     <?php
 }
+
+

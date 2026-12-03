@@ -1,5 +1,18 @@
+/*
+Theme Name: Nasim Style
+Theme URI: 
+Author: 
+Author URI: 
+Description: قالب اختصاصی نسیم استایل
+Version: 1.0
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: nasim-style
+*/
+
 /* =========================================================
    VAZIRMATN FONT (LOCAL)
+   این کدها فونت را از پوشه assets/fonts لود می‌کنند
    ========================================================= */
 
 /* وزن معمولی (Regular - 400) */
@@ -29,7 +42,7 @@
     font-display: swap;
 }
 
-/* وزن لایت (Light - 300) - اگر استفاده می‌کنی */
+/* وزن لایت (Light - 300) - اگر از آن استفاده می‌کنید */
 @font-face {
     font-family: 'Vazirmatn';
     src: url('assets/fonts/Vazir-Light.woff2') format('woff2');
@@ -38,15 +51,16 @@
     font-display: swap;
 }
 
-/* اعمال فونت به کل سایت */
+/* =========================================================
+   APPLY FONT GLOBALLY
+   اعمال فونت به تمام المان‌های سایت
+   ========================================================= */
+
 body, 
 button, 
 input, 
 select, 
 textarea, 
-h1, h2, h3, h4, h5, h6,
-.ns-footer,
-.footer-logo,
-.footer-title {
+h1, h2, h3, h4, h5, h6 {
     font-family: 'Vazirmatn', Tahoma, sans-serif !important;
 }
