@@ -39,3 +39,9 @@
 
 /* otp */
 @import url("otp/_otp-login.css");
+
+.woocommerce-result-count{
+        display: none !important;
+
+}
+

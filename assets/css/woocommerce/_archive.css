@@ -88,7 +88,7 @@ body.archive.woocommerce .woocommerce-result-count {
 
 body.archive.woocommerce .woocommerce-ordering {
     float: left !important;
-    margin: 0 0 40px 0 !important;
+    margin: 0 0 0 0 !important;
 }
 
 body.archive.woocommerce .woocommerce-ordering select {
@@ -340,7 +340,7 @@ body.woocommerce nav.woocommerce-pagination ul li span.current {
     }
 
     body.archive.woocommerce .woocommerce-breadcrumb {
-        margin-top: 120px !important;
+        margin-top: 22px !important;
         margin-bottom: 20px !important;
         font-size: 11px !important;
     }
