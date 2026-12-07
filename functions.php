@@ -61,23 +61,28 @@ function ns_remove_all_sidebars() {
    03. WOOCOMMERCE — فیلترهای فعال (بالای محصولات)
    ========================================================= */
 
-add_action( 'woocommerce_before_shop_loop', 'ns_show_active_filters_top', 15 );
-function ns_show_active_filters_top() {
-    if ( ! is_shop() && ! is_product_category() ) return;
-    $has_filters = false;
-    $html = '<ul class="ns-active-filters-top">';
-    if ( ! empty( $_GET['min_price'] ) ) { $html .= '<li>حداقل: ' . esc_html( $_GET['min_price'] ) . ' تومان</li>'; $has_filters = true; }
-    if ( ! empty( $_GET['max_price'] ) ) { $html .= '<li>حداکثر: ' . esc_html( $_GET['max_price'] ) . ' تومان</li>'; $has_filters = true; }
-    if ( ! empty( $_GET['product_cat'] ) ) {
-        $cat = get_term_by( 'slug', $_GET['product_cat'], 'product_cat' );
-        if ( $cat ) { $html .= '<li>دسته: ' . esc_html( $cat->name ) . '</li>'; $has_filters = true; }
+/**
+ * رفع باگ فیلتر قیمت خالی ووکامرس
+ */
+add_action( 'woocommerce_product_query', 'ns_fix_empty_price_filter', 5 );
+function ns_fix_empty_price_filter( $q ) {
+    if ( is_admin() ) return;
+    if ( isset( $_GET['min_price'] ) && trim( (string) $_GET['min_price'] ) === '' ) unset( $_GET['min_price'] );
+    if ( isset( $_GET['max_price'] ) && trim( (string) $_GET['max_price'] ) === '' ) unset( $_GET['max_price'] );
+}
+
+add_filter( 'woocommerce_product_query_meta_query', 'ns_remove_empty_price_meta_query', 10, 2 );
+function ns_remove_empty_price_meta_query( $meta_query, $q ) {
+    if ( is_admin() ) return $meta_query;
+    $min = isset( $_GET['min_price'] ) ? trim( (string) $_GET['min_price'] ) : '';
+    $max = isset( $_GET['max_price'] ) ? trim( (string) $_GET['max_price'] ) : '';
+    if ( $min === '' && $max === '' && is_array( $meta_query ) ) {
+        foreach ( $meta_query as $key => $query ) {
+            if ( isset( $query['key'] ) && $query['key'] === '_price' ) unset( $meta_query[ $key ] );
+        }
+        $meta_query = array_values( $meta_query );
     }
-    if ( $has_filters ) {
-        $shop_url = wc_get_page_permalink( 'shop' );
-        $html .= '<li><a href="' . esc_url( $shop_url ) . '" class="ns-clear-all-btn">حذف همه فیلترها</a></li>';
-        $html .= '</ul>';
-        echo $html;
-    }
+    return $meta_query;
 }
 
 
@@ -512,5 +517,60 @@ function ns_phone_error_on_submit() {
         $(document.body).on('updated_checkout', function() { var $phone = $('#billing_phone'); var $row = $phone.closest('.form-row'); if ($phone.val().trim() !== '') { $row.removeClass('woocommerce-invalid woocommerce-invalid-required-field'); } });
     });
     </script>
+    <?php
+}
+
+
+
+
+/* =========================================================
+   11. SEARCH — خالی بودن سبد خرید
+   ========================================================= */
+
+add_action( 'init', function () {
+    remove_action( 'woocommerce_cart_is_empty', 'wc_empty_cart_message', 10 );
+} );
+
+
+/* =========================================================
+   12. SEARCH — خالی بودن سبد خرید
+   ========================================================= */
+add_action( 'init', function () {
+    remove_action( 'woocommerce_no_products_found', 'wc_no_products_found', 10 );
+} );
+
+add_action( 'woocommerce_no_products_found', 'nasim_custom_empty_shop' );
+
+function nasim_custom_empty_shop() {
+    ?>
+    <div class="nasim-empty-shop">
+
+        <div class="nasim-empty-shop__visual">
+            <img
+                src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/icons/empty-ghost.svg' ); ?>"
+                alt="فروشگاه خالی"
+                class="nasim-empty-shop__svg"
+                width="220"
+                height="220"
+            >
+            <span class="nasim-empty-shop__ring nasim-empty-shop__ring--1"></span>
+            <span class="nasim-empty-shop__ring nasim-empty-shop__ring--2"></span>
+        </div>
+
+        <h2 class="nasim-empty-shop__title">متأسفانه محصولی یافت نشد</h2>
+
+        <p class="nasim-empty-shop__text">
+            در حال حاضر محصولی برای نمایش وجود ندارد. می‌توانید از صفحه اصلی یا سایر دسته‌بندی‌ها دیدن کنید.
+        </p>
+
+        <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="nasim-empty-shop__btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            بازگشت به صفحه اصلی
+        </a>
+
+    </div>
     <?php
 }

@@ -406,3 +406,176 @@ body.single-product .woocommerce-product-details__short-description {
         scroll-snap-align: start !important;
     }
 }
+/* =========================================================
+   SHOP — EMPTY STATE
+   ========================================================= */
+.nasim-empty-shop {
+    direction: rtl;
+    width: 100%;
+    max-width: 520px;
+    margin: 50px auto 70px;
+    padding: 45px 30px 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid var(--cart-border, #ececef);
+    border-radius: 26px;
+    box-shadow: 0 18px 50px rgba(126, 82, 160, 0.07);
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    position: relative;
+    overflow: hidden;
+}
+
+/* -- Visual / SVG + rings -- */
+.nasim-empty-shop__visual {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nasim-empty-shop__svg {
+    position: relative;
+    z-index: 2;
+    width: 160px;
+    height: auto;
+    animation: nasim-empty-float 3.6s ease-in-out infinite;
+    filter: drop-shadow(0 12px 20px rgba(126, 82, 160, 0.12));
+}
+
+.nasim-empty-shop__ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+}
+
+.nasim-empty-shop__ring--1 {
+    width: 140px;
+    height: 140px;
+    background: rgba(126, 82, 160, 0.06);
+    animation: nasim-empty-pulse 3.6s ease-in-out infinite;
+}
+
+.nasim-empty-shop__ring--2 {
+    width: 190px;
+    height: 190px;
+    border: 1.5px dashed rgba(126, 82, 160, 0.16);
+    animation: nasim-empty-spin 20s linear infinite;
+}
+
+/* -- Text -- */
+.nasim-empty-shop__title {
+    margin: 0 0 10px;
+    color: var(--cart-text, #171717);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.nasim-empty-shop__text {
+    margin: 0 0 28px;
+    max-width: 360px;
+    color: var(--cart-muted, #7a7a85);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 2;
+}
+
+/* -- Button -- */
+.nasim-empty-shop__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 48px;
+    padding: 0 28px;
+    background: var(--cart-primary, #7e52a0);
+    color: #fff !important;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-decoration: none !important;
+    transition: background .25s ease, transform .25s ease, box-shadow .25s ease;
+    box-shadow: 0 10px 25px rgba(126, 82, 160, 0.22);
+}
+
+.nasim-empty-shop__btn:hover {
+    background: var(--primary-dark, #5f3a7c);
+    transform: translateY(-3px);
+    box-shadow: 0 16px 32px rgba(126, 82, 160, 0.3);
+}
+
+.nasim-empty-shop__btn svg {
+    transition: transform .25s ease;
+}
+
+.nasim-empty-shop__btn:hover svg {
+    transform: translateY(-3px);
+}
+
+/* =========================================================
+   SHOP — EMPTY STATE — RESPONSIVE
+   ========================================================= */
+@media (max-width: 600px) {
+    .nasim-empty-shop {
+        margin: 20px auto 40px;
+        padding: 30px 18px 35px;
+        border-radius: 20px;
+    }
+
+    .nasim-empty-shop__visual {
+        width: 170px;
+        height: 170px;
+        margin-bottom: 16px;
+    }
+
+    .nasim-empty-shop__svg {
+        width: 120px;
+    }
+
+    .nasim-empty-shop__ring--1 {
+        width: 110px;
+        height: 110px;
+    }
+
+    .nasim-empty-shop__ring--2 {
+        width: 150px;
+        height: 150px;
+    }
+
+    .nasim-empty-shop__title {
+        font-size: 16px;
+        margin-bottom: 8px;
+    }
+
+    .nasim-empty-shop__text {
+        font-size: 11px;
+        line-height: 1.9;
+        margin-bottom: 20px;
+    }
+
+    .nasim-empty-shop__btn {
+        min-height: 42px;
+        padding: 0 20px;
+        font-size: 11px;
+        border-radius: 10px;
+    }
+}
+
+/* =========================================================
+   SHOP — EMPTY STATE — REDUCED MOTION
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+    .nasim-empty-shop__svg,
+    .nasim-empty-shop__ring {
+        animation: none !important;
+    }
+}
