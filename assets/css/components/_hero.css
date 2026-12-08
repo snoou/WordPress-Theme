@@ -71,9 +71,9 @@
 .hero-banner-img {
     display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
     max-width: 100%;
-    object-fit: cover;
+    object-fit: contain;
     transform: none !important;
     transition: none !important;
 }
@@ -81,8 +81,10 @@
 .desktop-banner {
     display: block;
     width: 100%;
-    aspect-ratio: 2.25 / 1;
-    object-fit: cover;
+    height: auto;
+    max-width: 100%;
+    aspect-ratio: auto;
+    object-fit: contain;
 }
 
 .mobile-banner {
@@ -90,7 +92,7 @@
 }
 
 /* --- Decorative flowers --- */
-.hero-flower {
+/* .hero-flower {
     position: absolute !important;
     height: auto;
     object-fit: contain;
@@ -106,7 +108,7 @@
 .hero-flower-3 { width: 70px; left: -25px; top: 42%; transform: rotate(-35deg); }
 .hero-flower-4 { width: 85px; right: -25px; top: 35%; transform: rotate(28deg); }
 .hero-flower-5 { width: 95px; left: 80px; bottom: -35px; transform: rotate(12deg); }
-.hero-flower-6 { width: 72px; right: 130px; bottom: -25px; transform: rotate(-20deg); }
+.hero-flower-6 { width: 72px; right: 130px; bottom: -25px; transform: rotate(-20deg); } */
 
 /* --- Pagination --- */
 .swiper-pagination {
@@ -156,14 +158,15 @@
         width: 100%;
         aspect-ratio: 4 / 5;
         object-fit: cover;
+        height: 198px;
     }
 
-    .hero-flower-1 { width: 45px; top: -17px; left: 0; transform: rotate(-20deg); }
+    /* .hero-flower-1 { width: 45px; top: -17px; left: 0; transform: rotate(-20deg); }
     .hero-flower-2 { width: 52px; top: -16px; right: 5px; transform: rotate(18deg); }
     .hero-flower-3 { width: 40px; left: -8px; top: 38%; transform: rotate(-30deg); }
     .hero-flower-4 { width: 45px; right: -8px; top: 48%; transform: rotate(28deg); }
     .hero-flower-5 { width: 52px; left: 18px; bottom: -18px; transform: rotate(12deg); }
-    .hero-flower-6 { width: 43px; right: 28px; bottom: -17px; transform: rotate(-18deg); }
+    .hero-flower-6 { width: 43px; right: 28px; bottom: -17px; transform: rotate(-18deg); } */
 
     .swiper-pagination {
         bottom: 14px !important;
@@ -171,10 +174,10 @@
 }
 
 @media (max-width: 420px) {
-    .hero-flower-1 { width: 38px; }
+    /* .hero-flower-1 { width: 38px; }
     .hero-flower-2 { width: 43px; }
     .hero-flower-3 { width: 33px; left: -6px; }
     .hero-flower-4 { width: 38px; right: -6px; }
     .hero-flower-5 { width: 43px; }
-    .hero-flower-6 { width: 35px; }
+    .hero-flower-6 { width: 35px; } */
 }

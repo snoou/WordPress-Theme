@@ -10,7 +10,7 @@
                  گل‌های تزئینی
                  آدرس عکس‌ها را از assets قرار بده
             ========================================== -->
-
+<!-- 
             <img src="<?php echo get_template_directory_uri(); ?>/assets/images/jasmine-1.png"
                 class="hero-flower hero-flower-1" alt="" aria-hidden="true">
 
@@ -28,7 +28,7 @@
 
             <img src="<?php echo get_template_directory_uri(); ?>/assets/icons/Cate.svg"
                 class="hero-flower hero-flower-6" alt="" aria-hidden="true">
-
+ -->
 
             <!-- =========================================
                  HERO SLIDER
