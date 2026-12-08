@@ -108,11 +108,7 @@
             <h4 class="footer-title">نماد اعتماد</h4>
             <div class="trust-symbols">
                 <!-- جایگاه ای‌نماد -->
-                <a href="#" class="enamad-box" aria-label="ای نماد">
-                    <!-- عکس ای‌نماد خود را اینجا بگذارید -->
-                    <img src="<?php echo get_template_directory_uri(); ?>/assets/images/enamad-placeholder.png"
-                        alt="اینماد" loading="lazy">
-                </a>
+                  <a class="enamad-box" referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=9128420&Code=u8ECPcdtJeRpnAL5XPcYFoGOWen3HJtS'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=9128420&Code=u8ECPcdtJeRpnAL5XPcYFoGOWen3HJtS' alt='' style='cursor:pointer' code='u8ECPcdtJeRpnAL5XPcYFoGOWen3HJtS'></a>
 
                 <!-- جایگاه ساماندهی یا درگاه پرداخت -->
                 <a href="#" class="enamad-box" aria-label="درگاه امن">
