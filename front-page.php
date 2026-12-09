@@ -648,7 +648,7 @@
                         <p class="ns-vip-desc">با عضویت در باشگاه، از تخفیف‌های ویژه، ارسال رایگان و دسترسی زودهنگام به
                             کالکشن‌های جدید بهره‌مند شوید.</p>
 
-                        <a href="<?php echo esc_url(site_url('/my-account/')); ?>" class="ns-vip-btn">
+                        <a href="<?php echo esc_url(site_url('/my_account/')); ?>" class="ns-vip-btn">
                             عضویت و دریافت هدیه
                         </a>
                     </div>
