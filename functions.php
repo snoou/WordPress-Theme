@@ -594,59 +594,69 @@ function nasim_custom_empty_shop() {
 
 
 
+
+
 /* =========================================================
-   هدایت کاربر مهمان از چک‌اوت به صفحه لاگین و بازگشت دقیق
+   هدایت کاربر مهمان از چک‌اوت به لاگین و بازگشت مطمئن
+   (نسخه نهایی — یکپارچه)
    ========================================================= */
 
-// 1. ذخیره آدرس فعلی و هدایت به لاگین
+// 1. وقتی کاربر مهمان وارد چک‌اوت می‌شود، به لاگین برود
 add_action( 'template_redirect', 'ns_redirect_guest_checkout_to_login' );
 function ns_redirect_guest_checkout_to_login() {
     if ( is_checkout() && ! is_wc_endpoint_url() && ! is_user_logged_in() ) {
-        
-        // ✅ آدرس دقیق فعلی رو ذخیره کن (با همه پارامترها)
-        $current_url = ( is_ssl() ? 'https://' : 'http://' ) . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
-        
-        // ذخیره توی session ووکامرس (پایدارتر از query string)
-        WC()->session->set( 'ns_checkout_redirect', $current_url );
-        
-        // آدرس صفحه لاگین
+
+        // ذخیره آدرس چک‌اوت در کوکی (پایدارتر از session)
+        setcookie(
+            'ns_checkout_redirect',
+            wc_get_checkout_url(),
+            time() + 3600,
+            COOKIEPATH,
+            COOKIE_DOMAIN
+        );
+
+        // انتقال به صفحه حساب کاربری (فرم لاگین)
         $login_url = get_permalink( get_option( 'woocommerce_myaccount_page_id' ) );
-        
-        // اضافه کردن redirect_to برای پشتیبانی از افزونه‌های لاگین
-        $redirect_url = add_query_arg( 'redirect_to', urlencode( $current_url ), $login_url );
-        
-        wp_safe_redirect( $redirect_url );
+        wp_safe_redirect( $login_url );
         exit;
     }
 }
 
-// 2. بعد از لاگین، برگردون به همون آدرس دقیق
-add_filter( 'woocommerce_login_redirect', 'ns_redirect_to_checkout_after_login', 10, 2 );
-function ns_redirect_to_checkout_after_login( $redirect, $user ) {
-    
-    // اول از session چک کن
-    if ( WC()->session ) {
-        $saved = WC()->session->get( 'ns_checkout_redirect' );
-        if ( ! empty( $saved ) ) {
-            WC()->session->set( 'ns_checkout_redirect', null ); // پاک کن
-            return esc_url_raw( $saved );
+// 2. بعد از لاگین موفق، کاربر را به چک‌اوت برگردان
+add_filter( 'login_redirect', 'ns_force_redirect_to_checkout_after_login', 999, 3 );
+function ns_force_redirect_to_checkout_after_login( $redirect_to, $requested_redirect_to, $user ) {
+
+    // اگر کوکی ذخیره‌شده وجود دارد
+    if ( isset( $_COOKIE['ns_checkout_redirect'] ) && ! empty( $_COOKIE['ns_checkout_redirect'] ) ) {
+        $checkout_url = esc_url_raw( $_COOKIE['ns_checkout_redirect'] );
+
+        // پاک کردن کوکی
+        setcookie( 'ns_checkout_redirect', '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN );
+
+        if ( ! empty( $checkout_url ) ) {
+            return $checkout_url;
         }
     }
-    
-    // اگه توی query string بود (پشتیبانی از حالت قبلی)
-    if ( isset( $_GET['redirect_to'] ) && ! empty( $_GET['redirect_to'] ) ) {
-        $target = urldecode( $_GET['redirect_to'] );
-        if ( strpos( $target, 'checkout' ) !== false ) {
-            return esc_url_raw( $target );
-        }
+
+    // اگر پارامتر redirect_to به چک‌اوت اشاره داشت
+    if ( ! empty( $requested_redirect_to ) && strpos( $requested_redirect_to, 'checkout' ) !== false ) {
+        return $requested_redirect_to;
     }
-    
-    return $redirect;
+
+    // رفتار پیش‌فرض
+    return $redirect_to;
 }
 
-// 3. پاک کردن session بعد از استفاده (امنیتی)
-add_action( 'woocommerce_checkout_order_processed', function() {
-    if ( WC()->session ) {
-        WC()->session->set( 'ns_checkout_redirect', null );
+// 3. پشتیبان با جاوااسکریپت (اگر افزونه‌ای فیلتر PHP را دور زد)
+add_action( 'wp_footer', 'ns_js_fallback_redirect_to_checkout', 999 );
+function ns_js_fallback_redirect_to_checkout() {
+    if ( is_user_logged_in() && is_account_page() && isset( $_COOKIE['ns_checkout_redirect'] ) && ! empty( $_COOKIE['ns_checkout_redirect'] ) ) {
+        $checkout_url = esc_url_raw( $_COOKIE['ns_checkout_redirect'] );
+        setcookie( 'ns_checkout_redirect', '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN );
+        ?>
+        <script>
+        window.location.href = '<?php echo esc_js( $checkout_url ); ?>';
+        </script>
+        <?php
     }
-});
+}
