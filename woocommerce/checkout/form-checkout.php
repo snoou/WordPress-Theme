@@ -1,5 +1,14 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) exit;
+/**
+ * Checkout Form
+ *
+ * @package WooCommerce\Templates
+ * @version 9.4.0
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 
 if ( ! $checkout->is_registration_enabled() && $checkout->is_registration_required() && ! is_user_logged_in() ) {
     echo esc_html( apply_filters( 'woocommerce_checkout_must_be_logged_in_message', __( 'برای ثبت سفارش باید وارد حساب کاربری خود شوید.', 'woocommerce' ) ) );
@@ -20,7 +29,6 @@ if ( ! $checkout->is_registration_enabled() && $checkout->is_registration_requir
                         </div>
                         <div class="card-body">
                             <?php do_action( 'woocommerce_checkout_billing' ); ?>
-                            <?php do_action( 'woocommerce_checkout_shipping' ); ?>
                         </div>
                     </div>
                 <?php endif; ?>

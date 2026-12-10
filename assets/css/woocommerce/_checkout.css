@@ -20,14 +20,17 @@
     gap: 30px;
     max-width: 1200px;
     margin: 0 auto;
+    align-items: flex-start;
 }
 
 .checkout-details-column {
     flex: 1 1 60%;
+    min-width: 0;
 }
 
 .checkout-review-column {
     flex: 1 1 35%;
+    min-width: 0;
 }
 
 .clean-card {
@@ -92,6 +95,7 @@
     color: var(--text-color);
     transition: 0.3s;
     height: auto !important;
+    box-sizing: border-box;
 }
 
 .woocommerce-checkout input:focus,
@@ -182,38 +186,33 @@
 }
 
 /* =========================================================
-   CHECKOUT — RESPONSIVE
+   CHECKOUT — موبایل اختیاری (بدون ستاره اجباری)
    ========================================================= */
-@media (max-width: 768px) {
-    .checkout-grid {
-        flex-direction: column;
-    }
 
-    .checkout-details-column,
-    .checkout-review-column {
-        flex: 1 1 100%;
-    }
-
-    .woocommerce-checkout .form-row-first,
-    .woocommerce-checkout .form-row-last {
-        width: 100%;
-        float: none;
-    }
-
-    .clean-card {
-        border-radius: 12px;
-    }
+/* نمایش برچسب «اختیاری» کنار موبایل */
+body.woocommerce-checkout #billing_phone_field label .optional {
+    display: inline !important;
+    color: #888;
+    font-weight: 400;
+    font-size: 0.85rem;
+    margin-right: 4px;
 }
 
+/* حالت خطا فقط وقتی فرمت موبایل غلط باشد */
+body.woocommerce-checkout #billing_phone_field.woocommerce-invalid label[for="billing_phone"] {
+    color: var(--danger-color, #E74C3C) !important;
+}
 
-
-
+body.woocommerce-checkout #billing_phone_field.woocommerce-invalid input#billing_phone {
+    border-color: var(--danger-color, #E74C3C) !important;
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.12) !important;
+    outline: none !important;
+}
 
 /* =========================================================
    CHECKOUT — Header search fix
    ========================================================= */
 
-/* ─── کادر جستجو ─── */
 body.woocommerce-checkout .desktop-search {
     position: relative !important;
     width: 220px !important;
@@ -222,7 +221,6 @@ body.woocommerce-checkout .desktop-search {
     margin-left: 10px !important;
 }
 
-/* ─── input جستجو ─── */
 body.woocommerce-checkout .ns-search-input {
     width: 100% !important;
     height: auto !important;
@@ -243,7 +241,6 @@ body.woocommerce-checkout .ns-search-input:focus {
     box-shadow: 0 0 0 3px var(--glow-color) !important;
 }
 
-/* ─── آیکون جستجو (مشکل اصلی اینجاست) ─── */
 body.woocommerce-checkout .ns-search-icon {
     position: absolute !important;
     right: 12px !important;
@@ -257,7 +254,6 @@ body.woocommerce-checkout .ns-search-icon {
     display: block !important;
 }
 
-/* ─── نتایج جستجو ─── */
 body.woocommerce-checkout .ns-search-results {
     position: absolute !important;
     top: calc(100% + 10px) !important;
@@ -267,73 +263,98 @@ body.woocommerce-checkout .ns-search-results {
     z-index: 9999 !important;
 }
 
-
-
 /* =========================================================
-   CHECKOUT — Hide "optional" text on phone field
+   CHECKOUT — RESPONSIVE (موبایل)
    ========================================================= */
+@media (max-width: 768px) {
+    .nasim-checkout-page {
+        padding: 15px 10px;
+    }
 
-/* مخفی کردن کلمه «اختیاری» کنار فیلد تلفن */
-body.woocommerce-checkout #billing_phone_field .optional,
-body.woocommerce-checkout .form-row#billing_phone_field label .optional,
-body.woocommerce-checkout label[for="billing_phone"] .optional,
-body.woocommerce-checkout .woocommerce-input-wrapper + label .optional {
-    display: none !important;
+    .checkout-grid {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .checkout-details-column,
+    .checkout-review-column {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .sticky-card {
+        position: static;
+    }
+
+    .card-header {
+        padding: 15px 18px;
+    }
+
+    .card-header h3 {
+        font-size: 1.05rem;
+    }
+
+    .card-body {
+        padding: 18px;
+    }
+
+    .clean-card {
+        border-radius: 12px;
+    }
+
+    /* فیلدهای دو ستونی → تک ستونی */
+    .woocommerce-checkout .form-row-first,
+    .woocommerce-checkout .form-row-last {
+        width: 100% !important;
+        float: none !important;
+        clear: both;
+    }
+
+    .woocommerce-checkout input[type="text"],
+    .woocommerce-checkout input[type="tel"],
+    .woocommerce-checkout textarea,
+    .select2-container--default .select2-selection--single {
+        padding: 12px 14px;
+        font-size: 16px; /* جلوگیری از زوم iOS */
+    }
+
+    #place_order {
+        padding: 16px;
+        font-size: 1rem;
+    }
+
+    body.woocommerce-checkout .desktop-search {
+        width: 160px !important;
+        max-width: 160px !important;
+        flex: 0 0 160px !important;
+    }
+
+    .shop_table th,
+    .shop_table td {
+        padding: 12px 0;
+        font-size: 0.9rem;
+    }
+
+    .shop_table .order-total th,
+    .shop_table .order-total td {
+        font-size: 1.05rem;
+    }
 }
 
-/* اطمینان از نمایش ستاره اجباری */
-body.woocommerce-checkout #billing_phone_field label abbr.required {
-    display: inline !important;
-    color: var(--danger-color, #E74C3C) !important;
-    text-decoration: none !important;
-    border: none !important;
-    margin-right: 3px !important;
-}
+@media (max-width: 420px) {
+    .nasim-checkout-page {
+        padding: 10px 8px;
+    }
 
+    .card-body {
+        padding: 14px;
+    }
 
-/* =========================================================
-   CHECKOUT — Phone field: asterisk + red on error
-   ========================================================= */
-
-/* ─── ستاره قرمز کنار لیبل (همیشه) ─── */
-body.woocommerce-checkout #billing_phone_field label abbr.required,
-body.woocommerce-checkout label[for="billing_phone"] abbr.required {
-    display: inline !important;
-    color: var(--danger-color, #E74C3C) !important;
-    text-decoration: none !important;
-    border: none !important;
-    margin-right: 3px !important;
-    font-weight: bold !important;
-}
-
-/* اگه ستاره نبود، با ::after اضافه کن */
-body.woocommerce-checkout #billing_phone_field label:not(:has(abbr.required))::after,
-body.woocommerce-checkout label[for="billing_phone"]:not(:has(abbr.required))::after {
-    content: " *";
-    color: var(--danger-color, #E74C3C);
-    font-weight: bold;
-    margin-right: 3px;
-}
-
-/* ─── حالت خطا: لیبل قرمز ─── */
-/* هر ترکیبی از کلاس‌های خطا رو پوشش می‌ده */
-body.woocommerce-checkout .form-row.woocommerce-invalid label,
-body.woocommerce-checkout .form-row.woocommerce-invalid #billing_phone_field label,
-body.woocommerce-checkout #billing_phone_field.woocommerce-invalid label,
-body.woocommerce-checkout .woocommerce-invalid #billing_phone_field label,
-body.woocommerce-checkout .woocommerce-invalid label[for="billing_phone"],
-body.woocommerce-checkout label[for="billing_phone"].error,
-body.woocommerce-checkout .form-row.woocommerce-invalid label[for="billing_phone"] {
-    color: var(--danger-color, #E74C3C) !important;
-}
-
-/* ─── حالت خطا: border قرمز input ─── */
-body.woocommerce-checkout .form-row.woocommerce-invalid input#billing_phone,
-body.woocommerce-checkout #billing_phone_field.woocommerce-invalid input,
-body.woocommerce-checkout .woocommerce-invalid #billing_phone,
-body.woocommerce-checkout input#billing_phone.woocommerce-invalid,
-body.woocommerce-checkout input#billing_phone.error {
-    border-color: var(--danger-color, #E74C3C) !important;
-    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.12) !important;
-    outline: none !important;
+    body.woocommerce-checkout .desktop-search {
+        width: 130px !important;
+        max-width: 130px !important;
+        flex: 0 0 130px !important;
+    }
 }

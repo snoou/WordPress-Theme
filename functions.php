@@ -180,36 +180,51 @@ function ns_shop_toolbar_and_mobile_menu_script() {
 
 add_filter( 'woocommerce_checkout_fields', 'ns_custom_override_checkout_fields', 9999 );
 function ns_custom_override_checkout_fields( $fields ) {
+
     unset( $fields['billing']['billing_company'] );
     unset( $fields['billing']['billing_address_2'] );
     unset( $fields['billing']['billing_email'] );
+
     $fields['billing']['billing_first_name']['class']    = array( 'form-row-first' );
     $fields['billing']['billing_first_name']['priority'] = 10;
+
     $fields['billing']['billing_last_name']['class']     = array( 'form-row-last' );
     $fields['billing']['billing_last_name']['priority']  = 20;
-    if ( isset( $fields['billing']['billing_country'] ) ) { $fields['billing']['billing_country']['priority'] = 30; }
+
+    if ( isset( $fields['billing']['billing_country'] ) ) {
+        $fields['billing']['billing_country']['priority'] = 30;
+    }
+
     $fields['billing']['billing_state']['label']    = 'استان';
     $fields['billing']['billing_state']['required'] = true;
     $fields['billing']['billing_state']['class']    = array( 'form-row-first' );
     $fields['billing']['billing_state']['priority'] = 40;
+
     $fields['billing']['billing_city']['label']    = 'شهر';
     $fields['billing']['billing_city']['required'] = true;
     $fields['billing']['billing_city']['class']    = array( 'form-row-last' );
     $fields['billing']['billing_city']['priority'] = 50;
+
     $fields['billing']['billing_address_1']['label']       = 'خیابان و آدرس دقیق';
     $fields['billing']['billing_address_1']['placeholder'] = 'خیابان، کوچه، پلاک، واحد';
     $fields['billing']['billing_address_1']['required']    = true;
     $fields['billing']['billing_address_1']['class']       = array( 'form-row-wide' );
     $fields['billing']['billing_address_1']['priority']    = 60;
+
     $fields['billing']['billing_postcode']['label']    = 'کد پستی';
     $fields['billing']['billing_postcode']['required'] = true;
     $fields['billing']['billing_postcode']['class']    = array( 'form-row-first' );
     $fields['billing']['billing_postcode']['priority'] = 70;
-    $fields['billing']['billing_phone']['label']    = 'شماره تلفن';
-    $fields['billing']['billing_phone']['required'] = true;
-    $fields['billing']['billing_phone']['class']    = array( 'form-row-last' );
-    $fields['billing']['billing_phone']['priority'] = 80;
+
+    // ✅ شماره موبایل: اختیاری شد
+    $fields['billing']['billing_phone']['label']       = 'شماره موبایل (اختیاری)';
+    $fields['billing']['billing_phone']['required']    = false;   // ← تغییر اصلی
+    $fields['billing']['billing_phone']['class']       = array( 'form-row-last' );
+    $fields['billing']['billing_phone']['priority']    = 80;
+    $fields['billing']['billing_phone']['placeholder'] = 'مثلا ۰۹۱۲۱۲۳۴۵۶۷';
+
     $fields['order']['order_comments']['placeholder'] = 'اگر یادداشتی برای تحویل کالا دارید اینجا بنویسید...';
+
     return $fields;
 }
 
@@ -574,3 +589,64 @@ function nasim_custom_empty_shop() {
     </div>
     <?php
 }
+
+
+
+
+
+/* =========================================================
+   هدایت کاربر مهمان از چک‌اوت به صفحه لاگین و بازگشت دقیق
+   ========================================================= */
+
+// 1. ذخیره آدرس فعلی و هدایت به لاگین
+add_action( 'template_redirect', 'ns_redirect_guest_checkout_to_login' );
+function ns_redirect_guest_checkout_to_login() {
+    if ( is_checkout() && ! is_wc_endpoint_url() && ! is_user_logged_in() ) {
+        
+        // ✅ آدرس دقیق فعلی رو ذخیره کن (با همه پارامترها)
+        $current_url = ( is_ssl() ? 'https://' : 'http://' ) . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+        
+        // ذخیره توی session ووکامرس (پایدارتر از query string)
+        WC()->session->set( 'ns_checkout_redirect', $current_url );
+        
+        // آدرس صفحه لاگین
+        $login_url = get_permalink( get_option( 'woocommerce_myaccount_page_id' ) );
+        
+        // اضافه کردن redirect_to برای پشتیبانی از افزونه‌های لاگین
+        $redirect_url = add_query_arg( 'redirect_to', urlencode( $current_url ), $login_url );
+        
+        wp_safe_redirect( $redirect_url );
+        exit;
+    }
+}
+
+// 2. بعد از لاگین، برگردون به همون آدرس دقیق
+add_filter( 'woocommerce_login_redirect', 'ns_redirect_to_checkout_after_login', 10, 2 );
+function ns_redirect_to_checkout_after_login( $redirect, $user ) {
+    
+    // اول از session چک کن
+    if ( WC()->session ) {
+        $saved = WC()->session->get( 'ns_checkout_redirect' );
+        if ( ! empty( $saved ) ) {
+            WC()->session->set( 'ns_checkout_redirect', null ); // پاک کن
+            return esc_url_raw( $saved );
+        }
+    }
+    
+    // اگه توی query string بود (پشتیبانی از حالت قبلی)
+    if ( isset( $_GET['redirect_to'] ) && ! empty( $_GET['redirect_to'] ) ) {
+        $target = urldecode( $_GET['redirect_to'] );
+        if ( strpos( $target, 'checkout' ) !== false ) {
+            return esc_url_raw( $target );
+        }
+    }
+    
+    return $redirect;
+}
+
+// 3. پاک کردن session بعد از استفاده (امنیتی)
+add_action( 'woocommerce_checkout_order_processed', function() {
+    if ( WC()->session ) {
+        WC()->session->set( 'ns_checkout_redirect', null );
+    }
+});
