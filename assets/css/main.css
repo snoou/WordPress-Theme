@@ -41,6 +41,9 @@
 /* otp */
 @import url("otp/_otp-login.css");
 
+@import url("contact/_contact.css");
+
+
 .woocommerce-result-count{
         display: none !important;
 
