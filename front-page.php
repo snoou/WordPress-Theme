@@ -125,8 +125,9 @@
             </div>
             <!-- دریافت داینامیک لینک صفحه فروشگاه -->
             <a href="<?php echo esc_url(wc_get_page_id('shop') ? get_permalink(wc_get_page_id('shop')) : home_url('/shop/')); ?>"
-                class="view-all-link"><span class="view-all-arrow">&larr;</span>
+                class="view-all-link">
                  مشاهده همه
+                 <span class="view-all-arrow">&larr;</span>
             </a>
         </div>
 
