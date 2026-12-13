@@ -1,20 +1,12 @@
 /* =========================================================
-   NASIM STYLE — CONTACT PAGE (V3.1 — fixes)
+   NASIM STYLE — CONTACT PAGE (V3.2 — Inherit from :root)
+   طراحی و اندازه‌ها دقیقاً مثل قبل — فقط رنگ‌ها از :root اصلی
    ========================================================= */
 
 .ns-contact {
-    --ns-ink: #2A2730;
-    --ns-muted: #7A7583;
-    --ns-primary: #7E52A0;
-    --ns-primary-dark: #5E3A7A;
-    --ns-cream: #FAF7F4;
-    --ns-line: #ECE6F1;
-    --ns-accent: #D6A45C;
-
     direction: rtl;
-    font-family: 'Vazirmatn', 'IRANSans', Tahoma, sans-serif;
-    color: var(--ns-ink);
-    background: var(--ns-cream);
+    color: var(--text-color);
+    background: var(--lilac-deep-bg);
     overflow: hidden;
     padding-bottom: 100px;
     -webkit-font-smoothing: antialiased;
@@ -64,7 +56,7 @@
     display: inline-block;
     font-size: .78rem;
     font-weight: 700;
-    color: var(--ns-primary);
+    color: var(--primary-color);
     letter-spacing: .5px;
     margin-bottom: 18px;
 }
@@ -75,10 +67,10 @@
     line-height: 1.32;
     margin: 0 0 22px;
     letter-spacing: -.8px;
-    color: var(--ns-ink);
+    color: var(--text-color);
 }
 .ns-hero-highlight {
-    color: var(--ns-primary);
+    color: var(--primary-color);
     position: relative;
 }
 .ns-hero-highlight::after {
@@ -88,7 +80,7 @@
     left: 0;
     bottom: 4px;
     height: 8px;
-    background: rgba(126,82,160,.15);
+    background: var(--primary-shadow-md);
     border-radius: 4px;
     z-index: -1;
 }
@@ -96,7 +88,7 @@
 .ns-hero-lead {
     font-size: 1rem;
     line-height: 2.05;
-    color: var(--ns-muted);
+    color: var(--text-muted);
     max-width: 480px;
     margin: 0 0 32px;
 }
@@ -118,7 +110,7 @@
     border-radius: 28px 28px 28px 90px;
     overflow: hidden;
     aspect-ratio: 4 / 5;
-    box-shadow: 0 30px 60px -20px rgba(42,39,48,.25);
+    box-shadow: 0 30px 60px -20px var(--primary-shadow-lg);
 }
 .ns-hero-photo img {
     width: 100%;
@@ -135,8 +127,8 @@
     height: 78px;
     border-radius: 22px;
     padding: 4px;
-    background: #fff;
-    box-shadow: 0 15px 35px rgba(42,39,48,.18);
+    background: var(--white);
+    box-shadow: 0 15px 35px var(--primary-shadow-lg);
     overflow: hidden;
     transform: rotate(-6deg);
     transition: transform .4s ease;
@@ -153,13 +145,13 @@
     position: absolute;
     bottom: 30px;
     left: 0;
-    background: #fff;
+    background: var(--white);
     padding: 12px 18px;
     border-radius: 16px;
     font-size: .78rem;
     font-weight: 600;
-    color: var(--ns-ink);
-    box-shadow: 0 15px 35px -10px rgba(42,39,48,.15);
+    color: var(--text-color);
+    box-shadow: 0 15px 35px -10px var(--primary-shadow-lg);
     display: inline-flex;
     align-items: center;
     gap: 9px;
@@ -168,18 +160,18 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #43a047;
-    box-shadow: 0 0 0 0 rgba(67,160,71,.5);
+    background: var(--success-color);
+    box-shadow: 0 0 0 0 rgba(45,106,79,.5);
     animation: nsPulse 2s infinite;
 }
 @keyframes nsPulse {
-    0%   { box-shadow: 0 0 0 0 rgba(67,160,71,.6); }
-    70%  { box-shadow: 0 0 0 8px rgba(67,160,71,0); }
-    100% { box-shadow: 0 0 0 0 rgba(67,160,71,0); }
+    0%   { box-shadow: 0 0 0 0 rgba(45,106,79,.6); }
+    70%  { box-shadow: 0 0 0 8px rgba(45,106,79,0); }
+    100% { box-shadow: 0 0 0 0 rgba(45,106,79,0); }
 }
 
 /* =========================================================
-   BUTTONS — fixed visibility
+   BUTTONS
    ========================================================= */
 .ns-btn {
     display: inline-flex;
@@ -199,24 +191,24 @@
 .ns-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
 
 .ns-btn--dark {
-    background: var(--ns-ink);
-    color: #ffffff !important;
+    background: var(--primary-color);
+    color: var(--white) !important;
 }
 .ns-btn--dark:hover,
 .ns-btn--dark:focus {
-    background: var(--ns-primary-dark);
-    color: #ffffff !important;
+    background: var(--primary-dark);
+    color: var(--white) !important;
     transform: translateY(-2px);
-    box-shadow: 0 12px 28px -8px rgba(94,58,122,.5);
+    box-shadow: 0 12px 28px -8px var(--primary-shadow-lg);
 }
 
 .ns-btn--line {
     background: transparent;
-    color: var(--ns-ink);
-    border: 1.5px solid var(--ns-line);
+    color: var(--text-color);
+    border: 1.5px solid var(--border-light);
 }
 .ns-btn--line:hover {
-    border-color: var(--ns-ink);
+    border-color: var(--text-color);
     transform: translateY(-2px);
 }
 .ns-btn--line svg { transition: transform .3s; }
@@ -240,16 +232,17 @@
     font-weight: 800;
     margin: 0 0 8px;
     line-height: 1.5;
+    color: var(--text-color);
 }
 .ns-head p {
     font-size: .9rem;
-    color: var(--ns-muted);
+    color: var(--text-muted);
     margin: 0;
     line-height: 1.9;
 }
 
 /* =========================================================
-   CONTACT ROW — horizontal cards
+   CONTACT ROW
    ========================================================= */
 .ns-contact-row {
     display: grid;
@@ -262,16 +255,16 @@
     align-items: center;
     gap: 14px;
     padding: 20px 22px;
-    background: #fff;
-    border: 1px solid var(--ns-line);
+    background: var(--white);
+    border: 1px solid var(--border-light);
     border-radius: 18px;
     transition: transform .3s, border-color .3s, box-shadow .3s;
     position: relative;
 }
 .ns-contact-item:not(.ns-contact-item--static):hover {
     transform: translateY(-4px);
-    border-color: var(--ns-primary);
-    box-shadow: 0 16px 35px -14px rgba(126,82,160,.35);
+    border-color: var(--primary-color);
+    box-shadow: 0 16px 35px -14px var(--primary-shadow-lg);
 }
 .ns-contact-item--static { cursor: default; }
 
@@ -283,8 +276,8 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    background: #F5F1F8;
-    color: var(--ns-primary);
+    background: var(--lilac-soft-bg);
+    color: var(--primary-color);
     transition: transform .3s;
 }
 .ns-contact-item:hover .ns-contact-icon { transform: scale(1.08) rotate(-4deg); }
@@ -293,25 +286,25 @@
 
 .ns-contact-icon--tg   { background: #E7F3FB; color: #0088cc; }
 .ns-contact-icon--bale { background: #E9F5EA; }
-.ns-contact-icon--pin  { background: #F5F1F8; color: var(--ns-primary); }
+.ns-contact-icon--pin  { background: var(--lilac-soft-bg); color: var(--primary-color); }
 
 .ns-contact-body { flex: 1; min-width: 0; }
 .ns-contact-body strong {
     display: block;
     font-size: .92rem;
-    color: var(--ns-ink);
+    color: var(--text-color);
     margin-bottom: 3px;
     font-weight: 700;
 }
 .ns-contact-body span {
     display: block;
     font-size: .78rem;
-    color: var(--ns-muted);
+    color: var(--text-muted);
     line-height: 1.6;
 }
 
 .ns-contact-go {
-    color: var(--ns-primary);
+    color: var(--primary-color);
     font-size: 1.1rem;
     opacity: 0;
     transform: translateX(-6px);
@@ -334,8 +327,8 @@
 
 .ns-social-tile {
     position: relative;
-    background: #fff;
-    border: 1px solid var(--ns-line);
+    background: var(--white);
+    border: 1px solid var(--border-light);
     border-radius: 22px;
     padding: 24px 22px;
     display: flex;
@@ -356,15 +349,15 @@
 }
 .ns-social-tile:hover {
     transform: translateY(-8px);
-    border-color: var(--tile-accent, #C39BD3);
-    box-shadow: 0 24px 50px -18px rgba(0,0,0,.18);
+    border-color: var(--tile-accent, var(--secondary-color));
+    box-shadow: 0 24px 50px -18px var(--primary-shadow-lg);
 }
 .ns-social-tile:hover::before { opacity: 1; }
 
 .ns-social-tile--ig   { --tile-accent: #E1306C; --tile-tint: rgba(225,48,108,.08); }
 .ns-social-tile--tg   { --tile-accent: #0088cc; --tile-tint: rgba(0,136,204,.08); }
 .ns-social-tile--bale { --tile-accent: #2E7D32; --tile-tint: rgba(46,125,50,.08); }
-.ns-social-tile--map  { --tile-accent: #7E52A0; --tile-tint: rgba(126,82,160,.08); }
+.ns-social-tile--map  { --tile-accent: var(--primary-color); --tile-tint: var(--primary-shadow-sm); }
 
 .ns-tile-top {
     display: flex;
@@ -379,8 +372,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #F5F1F8;
-    color: var(--tile-accent, var(--ns-primary));
+    background: var(--lilac-soft-bg);
+    color: var(--tile-accent, var(--primary-color));
     transition: transform .35s;
 }
 .ns-social-tile:hover .ns-tile-icon { transform: scale(1.1) rotate(-6deg); }
@@ -400,11 +393,11 @@
     font-size: 1.02rem;
     font-weight: 800;
     margin: 0;
-    color: var(--ns-ink);
+    color: var(--text-color);
 }
 .ns-social-tile p {
     font-size: .78rem;
-    color: var(--ns-muted);
+    color: var(--text-muted);
     margin: 0 0 14px;
     line-height: 1.7;
 }
@@ -425,7 +418,7 @@
 .ns-social-tile:hover .ns-tile-link svg { transform: translateX(-4px); }
 
 /* =========================================================
-   STORE — proverb block
+   STORE
    ========================================================= */
 .ns-store {
     margin-top: 60px;
@@ -444,7 +437,7 @@
     border-radius: 28px 90px 28px 28px;
     overflow: hidden;
     aspect-ratio: 5 / 6;
-    box-shadow: 0 30px 60px -25px rgba(42,39,48,.25);
+    box-shadow: 0 30px 60px -25px var(--primary-shadow-lg);
 }
 .ns-store-photo img {
     width: 100%;
@@ -465,7 +458,7 @@
     border-radius: 12px;
     font-size: .72rem;
     font-weight: 700;
-    color: var(--ns-primary-dark);
+    color: var(--primary-dark);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -476,7 +469,7 @@
     display: inline-block;
     font-size: .78rem;
     font-weight: 700;
-    color: var(--ns-primary);
+    color: var(--primary-color);
     margin-bottom: 14px;
 }
 
@@ -485,14 +478,14 @@
     font-weight: 800;
     line-height: 1.45;
     margin: 0 0 18px;
-    color: var(--ns-ink);
+    color: var(--text-color);
     letter-spacing: -.5px;
 }
 
 .ns-store-text p {
     font-size: .95rem;
     line-height: 2.05;
-    color: var(--ns-muted);
+    color: var(--text-muted);
     margin: 0 0 24px;
     max-width: 460px;
 }
@@ -510,7 +503,7 @@
     align-items: center;
     gap: 8px;
     font-size: .85rem;
-    color: var(--ns-ink);
+    color: var(--text-color);
     position: relative;
     padding-right: 16px;
 }
@@ -522,7 +515,7 @@
     transform: translateY(-50%);
     width: 6px;
     height: 6px;
-    background: var(--ns-primary);
+    background: var(--primary-color);
     border-radius: 50%;
 }
 
@@ -537,16 +530,16 @@
     display: inline-flex;
     flex-direction: column;
     padding-right: 20px;
-    border-right: 1px solid var(--ns-line);
+    border-right: 1px solid var(--border-light);
 }
 .ns-store-postal span {
     font-size: .72rem;
-    color: var(--ns-muted);
+    color: var(--text-muted);
     margin-bottom: 2px;
 }
 .ns-store-postal strong {
     font-size: .92rem;
-    color: var(--ns-ink);
+    color: var(--text-color);
     letter-spacing: 1px;
     direction: ltr;
     font-weight: 800;
@@ -559,22 +552,22 @@
     margin-top: 70px;
     text-align: center;
     padding: 40px 20px 0;
-    border-top: 1px solid var(--ns-line);
+    border-top: 1px solid var(--border-light);
 }
 .ns-closing-line {
     font-size: 1.1rem;
     font-weight: 800;
-    color: var(--ns-ink);
+    color: var(--text-color);
     margin: 0 0 6px;
 }
 .ns-closing-sub {
     font-size: .85rem;
-    color: var(--ns-muted);
+    color: var(--text-muted);
     margin: 0;
 }
 
 /* =========================================================
-   RESPONSIVE — mobile: image first, then text
+   RESPONSIVE — mobile
    ========================================================= */
 @media (max-width: 992px) {
     .ns-hero-grid {
@@ -582,14 +575,14 @@
         gap: 40px;
     }
     .ns-hero-visual {
-        order: -1;               /* ← تصویر اول در موبایل */
+        order: -1;
         padding: 0;
         max-width: 480px;
         margin: 0 auto;
         width: 100%;
     }
     .ns-hero-text {
-        order: 1;                /* ← متن بعد از تصویر */
+        order: 1;
         padding-right: 0;
         text-align: center;
     }
@@ -684,7 +677,7 @@
     .ns-store-foot .ns-btn { justify-content: center; }
     .ns-store-postal {
         border-right: none;
-        border-top: 1px solid var(--ns-line);
+        border-top: 1px solid var(--border-light);
         padding: 14px 0 0;
         flex-direction: row;
         justify-content: space-between;

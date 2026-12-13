@@ -44,6 +44,9 @@
 @import url("contact/_contact.css");
 
 
+@import url("about/_about.css");
+
+
 .woocommerce-result-count{
         display: none !important;
 

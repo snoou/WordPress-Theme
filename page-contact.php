@@ -49,12 +49,12 @@ get_header();
                 <div class="ns-hero-visual reveal">
                     <div class="ns-hero-photo">
                         <img src="<?php echo esc_url(get_stylesheet_directory_uri() . '/assets/icons/stor1.jpg'); ?>"
-                            alt="فروشگاه نسیم استایل" loading="lazy">
+                            alt="فروشگاه پوشاک نسیم استایل در پاکدشت" loading="lazy">
                     </div>
 
                     <div class="ns-hero-logo-badge">
                         <img src="<?php echo esc_url(get_stylesheet_directory_uri() . '/assets/icons/logo.jpg'); ?>"
-                            alt="نسیم استایل" loading="lazy">
+                            alt="لوگوی نسیم استایل" loading="lazy">
                     </div>
 
                     <div class="ns-hero-note">
@@ -286,9 +286,9 @@ get_header();
 
     </div>
 </div>
+
 <script>
     (function () {
-        /* ---------- Reveal on scroll ---------- */
         var items = document.querySelectorAll('.ns-contact .reveal');
         if (items.length) {
             if (!('IntersectionObserver' in window)) {
@@ -306,7 +306,6 @@ get_header();
             }
         }
 
-        /* ---------- Smooth anchor scroll ---------- */
         var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         function smoothScrollTo(targetY, duration) {
@@ -314,7 +313,6 @@ get_header();
             var diff = targetY - startY;
             var startTime = null;
 
-            // easing: easeInOutCubic — نرم و طبیعی
             function easeInOutCubic(t) {
                 return t < 0.5
                     ? 4 * t * t * t
@@ -343,7 +341,7 @@ get_header();
 
                 e.preventDefault();
 
-                var headerOffset = 30; // فاصله از بالای صفحه
+                var headerOffset = 30;
                 var targetY = target.getBoundingClientRect().top
                     + window.pageYOffset
                     - headerOffset;
@@ -351,7 +349,7 @@ get_header();
                 if (prefersReduced) {
                     window.scrollTo(0, targetY);
                 } else {
-                    smoothScrollTo(targetY, 900); // 900ms = نرم و طبیعی
+                    smoothScrollTo(targetY, 900);
                 }
             });
         });
