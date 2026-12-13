@@ -119,15 +119,16 @@
         <img src="<?php echo get_template_directory_uri(); ?>/assets/icons/yasi.jpeg" alt="تزئین گل"
             class="floral-branch-decor">
 
-        <div class="cat-header">
-            <div class="cat-title-box">
-                <h2 class="cat-main-title">دسته‌بندی‌های محبوب</h2>
-            </div>
-            <!-- دریافت داینامیک لینک صفحه فروشگاه -->
+        <div class="cat-header"> 
+             <!-- دریافت داینامیک لینک صفحه فروشگاه -->
             <a href="<?php echo esc_url(wc_get_page_id('shop') ? get_permalink(wc_get_page_id('shop')) : home_url('/shop/')); ?>"
                 class="view-all-link">
                 <span class="view-all-arrow">&larr;</span> مشاهده همه
             </a>
+            <div class="cat-title-box">
+                <h2 class="cat-main-title">دسته‌بندی‌های محبوب</h2>
+            </div>
+          
         </div>
 
         <div class="cat-scroll-container">
