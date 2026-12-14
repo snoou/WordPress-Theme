@@ -1259,3 +1259,12 @@ function ns_ajax_cart_and_toast_ui()
     </script>
     <?php
 }
+
+
+add_filter('wc_price', function ($return, $price, $args, $unformatted_price, $original_price) {
+
+    $return = str_replace('.', '٬', $return);
+
+    return $return;
+
+}, 10, 5);
