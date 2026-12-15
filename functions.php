@@ -1276,11 +1276,6 @@ add_filter('wc_price', function ($return, $price, $args, $unformatted_price, $or
 
 
 
-// حذف متن حریم خصوصی از صفحه تسویه حساب ووکامرس
-add_filter('woocommerce_checkout_privacy_policy_text', '__return_empty_string');
-
-
-
 
 
 
