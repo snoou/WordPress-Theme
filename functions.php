@@ -1261,6 +1261,9 @@ function ns_ajax_cart_and_toast_ui()
 }
 
 
+
+// نمایش رقم
+
 add_filter('wc_price', function ($return, $price, $args, $unformatted_price, $original_price) {
 
     $return = str_replace('.', '٬', $return);
@@ -1268,3 +1271,19 @@ add_filter('wc_price', function ($return, $price, $args, $unformatted_price, $or
     return $return;
 
 }, 10, 5);
+
+
+
+
+
+// حذف متن حریم خصوصی از صفحه تسویه حساب ووکامرس
+add_filter('woocommerce_checkout_privacy_policy_text', '__return_empty_string');
+
+
+
+
+
+
+
+
+
