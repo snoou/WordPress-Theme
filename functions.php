@@ -1346,3 +1346,5 @@ function ns_single_product_qty_script()
     </script>
     <?php
 }
+
+require_once get_template_directory() . '/inc/product-page.php';
