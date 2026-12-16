@@ -1,5 +1,5 @@
 /* =========================================================
-   WOOCOMMERCE — SINGLE PRODUCT
+   WOOCOMMERCE — SINGLE PRODUCT (REDESIGNED)
    ========================================================= */
 
 /* --- Product layout --- */
@@ -98,16 +98,17 @@ body.single-product div.summary {
     width: 53% !important;
     float: none !important;
     margin: 0 !important;
-    padding: 40px !important;
+    padding: 38px 34px 34px !important;
     background: var(--soft-lilac-bg) !important;
     border-radius: 28px !important;
 }
 
 body.single-product .product_title {
-    font-size: 30px !important;
+    font-size: 28px !important;
     font-weight: 900 !important;
     color: #222 !important;
     margin: 0 0 15px !important;
+    line-height: 1.6 !important;
 }
 
 /* --- Rating --- */
@@ -115,7 +116,7 @@ body.single-product .woocommerce-product-rating {
     display: flex !important;
     align-items: center !important;
     gap: 12px !important;
-    margin-bottom: 25px !important;
+    margin-bottom: 20px !important;
 }
 
 body.single-product .woocommerce-product-rating .woocommerce-review-link {
@@ -137,13 +138,14 @@ body.single-product .woocommerce-product-rating .woocommerce-review-link:hover {
 
 /* --- Price --- */
 body.single-product p.price {
-    font-size: 26px !important;
-    font-weight: 800 !important;
+    font-size: 27px !important;
+    font-weight: 900 !important;
     color: var(--primary-color) !important;
-    margin-bottom: 25px !important;
+    margin: 0 0 22px !important;
     display: flex !important;
     align-items: center !important;
     gap: 12px !important;
+    flex-wrap: wrap !important;
 }
 
 body.single-product p.price del {
@@ -156,28 +158,71 @@ body.single-product p.price ins {
     text-decoration: none !important;
 }
 
-/* --- Add to cart form: چیدمان تمیز و تمام‌عرض --- */
+/* =========================================================
+   ★ خرید مدرن: تعداد + دکمه
+   ========================================================= */
 body.single-product form.cart {
     display: flex !important;
     flex-wrap: wrap !important;
-    gap: 12px !important;
     align-items: stretch !important;
-    margin-bottom: 25px !important;
+    gap: 14px !important;
     width: 100% !important;
+    margin: 6px 0 24px !important;
+    padding: 0 !important;
+    background: transparent !important;
 }
 
+/* تعداد: کپسول سفید با دکمه‌های + و − */
 body.single-product form.cart div.quantity {
-    float: none !important;
-    margin: 0 !important;
+    position: relative !important;
     display: flex !important;
     align-items: center !important;
-    gap: 0 !important;
-    flex: 0 0 140px !important;
+    justify-content: space-between !important;
+    flex: 0 0 150px !important;
+    width: 150px !important;
+    height: 58px !important;
+    margin: 0 !important;
+    padding: 0 !important;
     background: #fff !important;
-    border: 1px solid rgba(195, 155, 211, 0.55) !important;
-    border-radius: 14px !important;
+    border: 1.5px solid rgba(195, 155, 211, 0.55) !important;
+    border-radius: 16px !important;
     overflow: hidden !important;
-    height: 56px !important;
+    box-shadow: 0 4px 14px rgba(126, 82, 160, 0.06) !important;
+}
+
+/* دکمه‌های + و − (با CSS اضافه می‌شوند) */
+body.single-product form.cart div.quantity::before,
+body.single-product form.cart div.quantity::after {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 42px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--primary-color);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s ease;
+    z-index: 2;
+}
+
+body.single-product form.cart div.quantity::before {
+    content: "+";
+    right: 0;
+}
+
+body.single-product form.cart div.quantity::after {
+    content: "−";
+    left: 0;
+}
+
+body.single-product form.cart div.quantity:hover::before,
+body.single-product form.cart div.quantity:hover::after {
+    background: rgba(195, 155, 211, 0.15);
 }
 
 body.single-product form.cart input.qty {
@@ -187,10 +232,12 @@ body.single-product form.cart input.qty {
     border-radius: 0 !important;
     background: transparent !important;
     text-align: center !important;
-    font-size: 18px !important;
-    font-weight: 800 !important;
+    font-size: 19px !important;
+    font-weight: 900 !important;
     color: #333 !important;
     -moz-appearance: textfield;
+    padding: 0 42px !important;
+    pointer-events: none;
 }
 
 body.single-product form.cart input.qty::-webkit-outer-spin-button,
@@ -199,51 +246,73 @@ body.single-product form.cart input.qty::-webkit-inner-spin-button {
     margin: 0;
 }
 
+/* دکمه خرید: تمام‌عرض، بلند، برجسته */
 body.single-product form.cart .button,
 body.single-product form.cart .single_add_to_cart_button {
-    flex: 1 1 auto !important;
-    min-width: 200px !important;
-    height: 56px !important;
-    background: var(--primary-color) !important;
+    flex: 1 1 220px !important;
+    min-width: 220px !important;
+    height: 58px !important;
+    padding: 0 28px !important;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%) !important;
     color: #fff !important;
-    border-radius: 14px !important;
-    font-size: 16px !important;
-    font-weight: 800 !important;
     border: none !important;
-    transition: 0.3s !important;
+    border-radius: 16px !important;
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.2px !important;
+    cursor: pointer !important;
     display: inline-flex !important;
-    justify-content: center !important;
     align-items: center !important;
-    gap: 8px !important;
-    box-shadow: 0 6px 18px var(--glow-color) !important;
-    padding: 0 24px !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease !important;
+    box-shadow: 0 10px 24px rgba(126, 82, 160, 0.28) !important;
 }
 
-body.single-product form.cart .button:hover {
-    background: var(--primary-dark) !important;
-    transform: translateY(-2px);
+body.single-product form.cart .button:hover,
+body.single-product form.cart .single_add_to_cart_button:hover {
+    transform: translateY(-2px) !important;
+    filter: brightness(1.05) !important;
+    box-shadow: 0 14px 30px rgba(126, 82, 160, 0.36) !important;
 }
 
-/* --- Variations: انتخاب نوع محصول مدرن --- */
+body.single-product form.cart .button:active,
+body.single-product form.cart .single_add_to_cart_button:active {
+    transform: translateY(0) !important;
+}
+
+/* آیکون سبد داخل دکمه (اختیاری) */
+body.single-product form.cart .single_add_to_cart_button::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='21' r='1'/%3E%3Ccircle cx='20' cy='21' r='1'/%3E%3Cpath d='M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='21' r='1'/%3E%3Ccircle cx='20' cy='21' r='1'/%3E%3Cpath d='M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+/* =========================================================
+   ★ انتخاب نوع محصول (Variations) — کارت‌های مدرن
+   ========================================================= */
 body.single-product form.variations_form table.variations {
     width: 100% !important;
     border-collapse: separate !important;
-    border-spacing: 0 12px !important;
-    margin-bottom: 10px !important;
+    border-spacing: 0 14px !important;
+    margin: 0 0 12px !important;
 }
 
 body.single-product form.variations_form table.variations tr {
     display: flex !important;
     flex-direction: column !important;
-    gap: 6px !important;
+    gap: 8px !important;
 }
 
 body.single-product form.variations_form table.variations th,
 body.single-product form.variations_form table.variations td {
     padding: 0 !important;
     border: 0 !important;
-    text-align: right !important;
     width: 100% !important;
+    text-align: right !important;
 }
 
 body.single-product form.variations_form table.variations th label {
@@ -255,40 +324,116 @@ body.single-product form.variations_form table.variations th label {
 
 body.single-product form.variations_form table.variations select {
     width: 100% !important;
-    height: 50px !important;
-    padding: 0 14px !important;
-    border-radius: 12px !important;
-    border: 1px solid rgba(195, 155, 211, 0.6) !important;
+    height: 52px !important;
+    padding: 0 16px !important;
+    border-radius: 14px !important;
+    border: 1.5px solid rgba(195, 155, 211, 0.55) !important;
     background-color: #fff !important;
     font-size: 14px !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     color: #333 !important;
     appearance: none !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2380618a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2380618a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
     background-repeat: no-repeat !important;
-    background-position: left 14px center !important;
+    background-position: left 16px center !important;
     direction: rtl !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+body.single-product form.variations_form table.variations select:focus {
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 4px rgba(195, 155, 211, 0.2) !important;
+    outline: none !important;
 }
 
 body.single-product form.variations_form .reset_variations {
     display: inline-block !important;
-    margin-top: 4px !important;
+    margin: 2px 0 6px !important;
     font-size: 12px !important;
     color: var(--primary-color) !important;
     font-weight: 700 !important;
+    text-decoration: none !important;
 }
 
-/* --- Meta / SKU / Tags: ظاهر تمیز --- */
+/* =========================================================
+   ★ برچسب‌های اعتماد افزونه (دیجی‌پی/ترب/پی/سلام‌پی)
+   هر کانتینری که این آیکون‌ها را دارد، یکدست می‌شود
+   ========================================================= */
+body.single-product .product_meta,
+body.single-product .woocommerce-product-details__short-description {
+    position: relative;
+}
+
+/* کانتینرهای رایج افزونه‌های درگاه/اعتماد */
+body.single-product .ns-trust-badges,
+body.single-product .product-trust-badges,
+body.single-product .trust-badges,
+body.single-product .ns-trust-icons,
+body.single-product .digikala-badge,
+body.single-product .torob-badge,
+body.single-product .snapp-badge,
+body.single-product .salam-badge,
+body.single-product [class*="trust"],
+body.single-product [class*="badge"],
+body.single-product [class*="gateway"],
+body.single-product [class*="payment-icon"],
+body.single-product [class*="installment"] {
+    box-sizing: border-box !important;
+}
+
+/* اگر آیکون‌ها به صورت یک ردیف تصویر/لینک داخل یک div هستند */
+body.single-product .product_meta > div,
+body.single-product .woocommerce-product-details__short-description > div {
+    max-width: 100%;
+}
+
+body.single-product img[src*="digikala"],
+body.single-product img[src*="torob"],
+body.single-product img[src*="snapp"],
+body.single-product img[src*="salam"],
+body.single-product img[src*="zarin"],
+body.single-product img[src*="pay"],
+body.single-product img[alt*="دیجی"],
+body.single-product img[alt*="ترب"],
+body.single-product img[alt*="اسنپ"],
+body.single-product img[alt*="سلام"],
+body.single-product img[alt*="پرداخت"] {
+    width: 58px !important;
+    height: 58px !important;
+    object-fit: contain !important;
+    background: #fff !important;
+    border: 1px solid #eee6f2 !important;
+    border-radius: 14px !important;
+    padding: 8px !important;
+    box-shadow: 0 4px 12px rgba(126, 82, 160, 0.08) !important;
+    display: inline-block !important;
+    vertical-align: middle !important;
+    margin: 4px !important;
+}
+
+/* اگر آیکون‌ها داخل یک <p> یا <div> بدون کلاس هستند، فاصله و تراز */
+body.single-product .product_meta p,
+body.single-product .woocommerce-product-details__short-description p {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+/* =========================================================
+   ★ متا / SKU / دسته / برچسب — چیپ‌های تمیز
+   ========================================================= */
 body.single-product .product_meta {
     margin-top: 22px !important;
     padding-top: 18px !important;
     border-top: 1px dashed rgba(195, 155, 211, 0.45) !important;
     display: flex !important;
     flex-wrap: wrap !important;
-    gap: 8px 14px !important;
+    gap: 8px 12px !important;
     font-size: 12px !important;
     color: #666 !important;
     line-height: 1.9 !important;
+    align-items: center !important;
 }
 
 body.single-product .product_meta .sku_wrapper,
@@ -297,10 +442,14 @@ body.single-product .product_meta .tagged_as {
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
-    padding: 6px 12px !important;
-    background: rgba(255, 255, 255, 0.75) !important;
+    padding: 7px 14px !important;
+    background: rgba(255, 255, 255, 0.8) !important;
     border: 1px solid rgba(195, 155, 211, 0.35) !important;
     border-radius: 999px !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
 }
 
 body.single-product .product_meta a {
@@ -309,44 +458,13 @@ body.single-product .product_meta a {
     font-weight: 700 !important;
 }
 
-/* --- برچسب‌های اعتماد (دیجی‌پی/ترب/پی/سلام‌پی) --- */
-body.single-product .ns-trust-badges,
-body.single-product .product-trust-badges,
-body.single-product .trust-badges,
-body.single-product .ns-trust-icons {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 10px !important;
-    margin: 16px 0 !important;
-    padding: 12px !important;
-    background: rgba(255, 255, 255, 0.7) !important;
-    border: 1px solid rgba(195, 155, 211, 0.35) !important;
-    border-radius: 16px !important;
-}
-
-body.single-product .ns-trust-badges img,
-body.single-product .product-trust-badges img,
-body.single-product .trust-badges img,
-body.single-product .ns-trust-icons img {
-    width: 56px !important;
-    height: 56px !important;
-    object-fit: contain !important;
-    background: #fff !important;
-    border-radius: 12px !important;
-    padding: 6px !important;
-    border: 1px solid #f0eaf3 !important;
-    box-shadow: 0 4px 12px rgba(126, 82, 160, 0.08) !important;
-}
-
 /* --- Short description --- */
 body.single-product .woocommerce-product-details__short-description {
     font-size: 14px !important;
     line-height: 1.9 !important;
     color: #555 !important;
-    margin-top: 25px !important;
-    padding-top: 25px !important;
+    margin-top: 22px !important;
+    padding-top: 22px !important;
     border-top: 1px solid rgba(195, 155, 211, 0.3) !important;
 }
 
@@ -480,65 +598,132 @@ body.single-product .woocommerce-product-details__short-description {
     }
 
     body.single-product div.summary {
-        padding: 22px 16px !important;
+        padding: 24px 16px 22px !important;
         border-radius: 20px !important;
     }
 
     body.single-product .product_title {
         font-size: 20px !important;
         text-align: center !important;
-        line-height: 1.6 !important;
+        line-height: 1.7 !important;
+    }
+
+    body.single-product .woocommerce-product-rating {
+        justify-content: center !important;
     }
 
     body.single-product p.price {
-        font-size: 20px !important;
+        font-size: 21px !important;
         justify-content: center !important;
         flex-wrap: wrap !important;
+        margin-bottom: 18px !important;
     }
 
-    /* فرم خرید در موبایل: تعداد و دکمه تمام‌عرض و زیر هم */
+    /* ★ فرم خرید موبایل: تعداد بالا، دکمه پایین، با فاصله */
     body.single-product form.cart {
         flex-direction: column !important;
-        gap: 10px !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+        margin-bottom: 20px !important;
     }
 
     body.single-product form.cart div.quantity {
         flex: 0 0 auto !important;
         width: 100% !important;
-        height: 52px !important;
-        justify-content: center !important;
+        height: 54px !important;
+    }
+
+    body.single-product form.cart div.quantity::before,
+    body.single-product form.cart div.quantity::after {
+        width: 54px;
+        font-size: 24px;
     }
 
     body.single-product form.cart input.qty {
-        width: 100% !important;
-        height: 52px !important;
-        font-size: 17px !important;
+        height: 54px !important;
+        font-size: 18px !important;
+        padding: 0 54px !important;
     }
 
     body.single-product form.cart .button,
     body.single-product form.cart .single_add_to_cart_button {
         width: 100% !important;
         min-width: 0 !important;
-        height: 54px !important;
-        font-size: 15px !important;
-        border-radius: 14px !important;
+        flex: 0 0 auto !important;
+        height: 58px !important;
+        font-size: 15.5px !important;
+        border-radius: 16px !important;
     }
 
+    /* Variations موبایل */
     body.single-product form.variations_form table.variations select {
-        height: 48px !important;
+        height: 50px !important;
         font-size: 13px !important;
     }
 
+    /* ★ برچسب‌ها و متا در موبایل: چیپ‌های کوچک، اسکرول افقی تمیز */
     body.single-product .product_meta {
-        justify-content: center !important;
-        text-align: center !important;
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        justify-content: flex-start !important;
+        gap: 8px !important;
+        padding: 14px 2px 8px !important;
+        margin-top: 18px !important;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+        scroll-snap-type: x proximity !important;
+    }
+
+    body.single-product .product_meta::-webkit-scrollbar {
+        display: none;
     }
 
     body.single-product .product_meta .sku_wrapper,
     body.single-product .product_meta .posted_in,
     body.single-product .product_meta .tagged_as {
+        flex: 0 0 auto !important;
         font-size: 11px !important;
-        padding: 5px 10px !important;
+        padding: 6px 12px !important;
+        max-width: 78vw !important;
+        scroll-snap-align: start !important;
+    }
+
+    /* ★ آیکون‌های اعتماد افزونه در موبایل: گرید ۴تایی تمیز */
+    body.single-product .ns-trust-badges,
+    body.single-product .product-trust-badges,
+    body.single-product .trust-badges,
+    body.single-product .ns-trust-icons {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 8px !important;
+        padding: 10px !important;
+    }
+
+    body.single-product img[src*="digikala"],
+    body.single-product img[src*="torob"],
+    body.single-product img[src*="snapp"],
+    body.single-product img[src*="salam"],
+    body.single-product img[src*="zarin"],
+    body.single-product img[src*="pay"],
+    body.single-product img[alt*="دیجی"],
+    body.single-product img[alt*="ترب"],
+    body.single-product img[alt*="اسنپ"],
+    body.single-product img[alt*="سلام"],
+    body.single-product img[alt*="پرداخت"] {
+        width: 100% !important;
+        height: 54px !important;
+        margin: 0 !important;
+        padding: 6px !important;
+    }
+
+    /* اگر آیکون‌ها در یک ردیف p/div هستند، در موبایل به گرید تبدیل */
+    body.single-product .product_meta p,
+    body.single-product .woocommerce-product-details__short-description p {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 8px !important;
+        width: 100% !important;
     }
 
     .woocommerce div.product .woocommerce-tabs ul.tabs {
@@ -558,7 +743,7 @@ body.single-product .woocommerce-product-details__short-description {
         white-space: nowrap !important;
     }
 
-    /* Related products on mobile: horizontal scroll */
+    /* Related products on mobile */
     body.single-product ul.products {
         display: flex !important;
         flex-wrap: nowrap !important;
