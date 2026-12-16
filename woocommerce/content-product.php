@@ -1,11 +1,10 @@
 <?php
 /**
- * Single Product Content (Card) — Nasim Style
- * دکمه افزودن استاندارد ووکامرس + سازگار با AJAX
+ * Single Product Content (Card) — Nasim Style / Digikala-like
  */
 
 global $product;
-if ( empty($product) || !$product->is_visible() ) {
+if ( empty( $product ) || ! $product->is_visible() ) {
     return;
 }
 
@@ -63,11 +62,6 @@ if ( $product->is_on_sale() ) {
         <?php endif; ?>
 
         <?php
-        /**
-         * دکمه استاندارد ووکامرس:
-         * - محصول ساده: add_to_cart_button + ajax_add_to_cart
-         * - محصول متغیر: لینک به صفحه محصول
-         */
         woocommerce_template_loop_add_to_cart( array(
             'class' => 'ns-add-to-cart button add_to_cart_button',
         ) );

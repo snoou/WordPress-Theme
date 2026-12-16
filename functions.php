@@ -140,7 +140,7 @@ function ns_custom_swiper_gallery()
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             if (typeof Swiper !== 'undefined') {
-                var thumbSwiper = new Swiper('.ns-thumb-swiper', { spaceBetween: 12, slidesPerView: 4, freeMode: true, watchSlidesProgress: true });
+                var thumbSwiper = new Swiper('.ns-thumb-swiper', { spaceBetween: 10, slidesPerView: 4, freeMode: true, watchSlidesProgress: true });
                 var mainSwiper = new Swiper('.ns-main-swiper', { spaceBetween: 10, effect: 'slide', pagination: { el: '.swiper-pagination', clickable: true }, thumbs: { swiper: thumbSwiper } });
                 jQuery(document).on('found_variation', 'form.variations_form', function (event, variation) {
                     if (variation && variation.image && variation.image.full_src) {
@@ -1303,3 +1303,46 @@ add_filter('wc_price', function ($return, $price, $args, $unformatted_price, $or
     $return = str_replace('.', '٬', $return);
     return $return;
 }, 10, 5);
+
+
+/* =========================================================
+   15. Single Product Qty +/− (CSS pseudo buttons)
+   ========================================================= */
+
+add_action('wp_footer', 'ns_single_product_qty_script', 101);
+function ns_single_product_qty_script()
+{
+    if (!function_exists('is_product') || !is_product()) {
+        return;
+    }
+    ?>
+    <script>
+        jQuery(function ($) {
+            $(document).on('click', 'body.single-product form.cart div.quantity', function (e) {
+                var $box = $(this);
+                var $input = $box.find('input.qty');
+                if (!$input.length) return;
+
+                var rect = this.getBoundingClientRect();
+                var clickX = e.clientX - rect.left;
+                var isPlus = clickX > rect.width / 2; // راست = +
+
+                var val = parseFloat($input.val()) || 1;
+                var step = parseFloat($input.attr('step')) || 1;
+                var min = parseFloat($input.attr('min')) || 1;
+                var max = parseFloat($input.attr('max'));
+
+                if (isPlus) {
+                    val += step;
+                    if (!isNaN(max) && max > 0 && val > max) val = max;
+                } else {
+                    val -= step;
+                    if (val < min) val = min;
+                }
+
+                $input.val(val).trigger('change');
+            });
+        });
+    </script>
+    <?php
+}
