@@ -44,7 +44,7 @@ if ( $product->is_on_sale() ) {
             <a href="<?php echo esc_url( $product->get_permalink() ); ?>"><?php echo esc_html( $product->get_name() ); ?></a>
         </h3>
 
-        <?php if ( $product->is_on_sale() ) : ?>
+        <?php if ( $product->is_on_sale() && '' !== $product->get_regular_price() ) : ?>
             <div class="ns-price-box">
                 <span class="ns-price-regular"><?php echo wp_kses_post( wc_price( $product->get_regular_price() ) ); ?></span>
                 <span class="ns-price-sale">

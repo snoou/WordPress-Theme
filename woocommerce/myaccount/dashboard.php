@@ -11,28 +11,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 $user_id = get_current_user_id();
 
 // محاسبه آماری سفارش‌های کاربر
-$all_orders = wc_get_orders( array(
-    'customer_id' => $user_id,
-    'limit'       => -1,
-    'return'      => 'ids',
-) );
-$total_orders_count = count( $all_orders );
-
-$processing_orders = wc_get_orders( array(
-    'customer_id' => $user_id,
-    'status'      => array( 'processing', 'on-hold', 'pending' ),
-    'limit'       => -1,
-    'return'      => 'ids',
-) );
-$active_orders_count = count( $processing_orders );
-
-$completed_orders = wc_get_orders( array(
+$total_orders_count = wc_get_customer_order_count( $user_id );
+$completed_orders   = wc_get_orders( array(
     'customer_id' => $user_id,
     'status'      => array( 'completed' ),
-    'limit'       => -1,
+    'limit'       => 1,
     'return'      => 'ids',
+    'paginate'    => true,
 ) );
-$completed_orders_count = count( $completed_orders );
+$completed_orders_count = $completed_orders->total;
+
+$active_orders       = wc_get_orders( array(
+    'customer_id' => $user_id,
+    'status'      => array( 'processing', 'on-hold', 'pending' ),
+    'limit'       => 1,
+    'return'      => 'ids',
+    'paginate'    => true,
+) );
+$active_orders_count = $active_orders->total;
 
 // دریافت ۳ سفارش اخیر برای نمایش در پیشخوان
 $recent_orders = wc_get_orders( array(

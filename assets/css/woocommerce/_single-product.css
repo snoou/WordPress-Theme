@@ -74,14 +74,14 @@
  .nsp-buy{grid-column:1/-1;position:static}
 }
 @media(max-width:767px){
- .nsp{padding-bottom:90px}
+ .nsp{padding-bottom:170px}
  .nsp-top{grid-template-columns:minmax(0,1fr);gap:16px}
  .nsp-media{position:static}
  .nsp .ns-thumb-swiper{display:none}
  .nsp ul.nsp-features{display:flex;overflow-x:auto}
  .nsp-features li{flex:0 0 130px}
  .nsp ul.products>*{flex-basis:160px;width:160px!important}
- .nsp-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;position:fixed;inset:auto 0 0 0;background:var(--white);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px var(--primary-shadow-md);z-index:999}
+ .nsp-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;position:fixed;inset:auto 0 calc(87px + env(safe-area-inset-bottom)) 0;background:var(--white);padding:10px 14px;box-shadow:0 -4px 16px var(--primary-shadow-md);z-index:999}
  .nsp-bar button{width:55%}
 }
 

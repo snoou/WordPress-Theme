@@ -454,7 +454,6 @@ if ( $ns_otp_length < 4 || $ns_otp_length > 10 ) {
 
     setLoading($send, false);
 
-    console.log('Digits Register OTP Response:', registerRes);
 
     if (registerRes && String(registerRes.code) === '1') {
 

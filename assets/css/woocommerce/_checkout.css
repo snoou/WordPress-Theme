@@ -186,30 +186,6 @@
 }
 
 /* =========================================================
-   CHECKOUT — موبایل اختیاری (بدون ستاره اجباری)
-   ========================================================= */
-
-/* نمایش برچسب «اختیاری» کنار موبایل */
-body.woocommerce-checkout #billing_phone_field label .optional {
-    display: inline !important;
-    color: #888;
-    font-weight: 400;
-    font-size: 0.85rem;
-    margin-right: 4px;
-}
-
-/* حالت خطا فقط وقتی فرمت موبایل غلط باشد */
-body.woocommerce-checkout #billing_phone_field.woocommerce-invalid label[for="billing_phone"] {
-    color: var(--danger-color, #E74C3C) !important;
-}
-
-body.woocommerce-checkout #billing_phone_field.woocommerce-invalid input#billing_phone {
-    border-color: var(--danger-color, #E74C3C) !important;
-    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.12) !important;
-    outline: none !important;
-}
-
-/* =========================================================
    CHECKOUT — Header search fix
    ========================================================= */
 
@@ -357,4 +333,13 @@ body.woocommerce-checkout .ns-search-results {
         max-width: 130px !important;
         flex: 0 0 130px !important;
     }
+}
+
+/* --- Coupon and notices above the form --- */
+.nasim-checkout-page > .woocommerce-form-coupon-toggle,
+.nasim-checkout-page > .woocommerce-form-coupon,
+.nasim-checkout-page > .woocommerce-notices-wrapper,
+.nasim-checkout-page form.checkout > .woocommerce-NoticeGroup {
+    max-width: 1200px;
+    margin-inline: auto;
 }

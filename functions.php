@@ -28,12 +28,72 @@ if (!defined('ABSPATH'))
    01. SETUP & ENQUEUE
    ========================================================= */
 
+function ns_enqueue_style_file($handle, $path, $deps = array())
+{
+    $file = get_template_directory() . $path;
+    wp_enqueue_style($handle, get_template_directory_uri() . $path, $deps, file_exists($file) ? filemtime($file) : null);
+}
+
 function nasim_enqueue_theme_assets()
 {
-    wp_enqueue_style('swiper-css', 'https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css', array(), null);
-    wp_enqueue_style('nasim-main', get_template_directory_uri() . '/assets/css/main.css', array('swiper-css'), '1.0.0');
-    wp_enqueue_style('nasim-style', get_stylesheet_uri(), array('nasim-main'), '1.0.0');
-    wp_enqueue_script('swiper-js', 'https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js', array(), null, true);
+    global $template;
+    $tpl      = $template ? basename($template) : '';
+    $wc       = function_exists('is_woocommerce');
+    $front    = is_front_page();
+    $shop     = $wc && is_woocommerce();
+    $cart     = $wc && is_cart();
+    $checkout = $wc && is_checkout();
+    $account  = $wc && is_account_page();
+    $product  = $wc && is_product();
+    $content  = is_singular('post') || is_search() || is_404();
+
+    if ($front || $product) {
+        wp_enqueue_style('swiper-css', 'https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css', array(), null);
+        wp_enqueue_script('swiper-js', 'https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js', array(), null, true);
+    }
+
+    // Order matters for the cascade
+    $styles = array(
+        'base/_variables'            => true,
+        'base/_reset'                => true,
+        'base/_utilities'            => true,
+        'layout/_header'             => true,
+        'layout/_separator'          => $front,
+        'layout/_footer'             => true,
+        'components/_search'         => true,
+        'components/_mobile-nav'     => true,
+        'components/_hero'           => $front,
+        'components/_categories'     => $front,
+        'components/_features'       => $front,
+        'components/_product-card'   => true,
+        'components/_best-sellers'   => $front,
+        'components/_sale'           => $front,
+        'components/_new-arrivals'   => $front,
+        'components/_blog-vip'       => $front,
+        'components/_blog'           => 'page-blog.php' === $tpl || $content,
+        'components/_socials'        => $front,
+        'woocommerce/_archive'       => true,
+        'woocommerce/_single-product' => $shop || $cart || is_search(),
+        'woocommerce/_filters'       => $shop || $front,
+        'woocommerce/_cart'          => $cart || $checkout || $account,
+        'woocommerce/_checkout'      => $checkout || $account,
+        'account/_my-account'        => $account,
+        'otp/_otp-login'             => $account && !is_user_logged_in(),
+        'contact/_contact'           => 'page-contact.php' === $tpl,
+        'about/_about'               => 'page-about.php' === $tpl,
+        'components/_content'        => true,
+        'main'                       => true,
+    );
+    $deps = array();
+    foreach ($styles as $name => $load) {
+        if (!$load) {
+            continue;
+        }
+        $handle = 'main' === $name ? 'nasim-main' : 'ns-' . sanitize_title(str_replace(array('/', '_'), '-', $name));
+        ns_enqueue_style_file($handle, '/assets/css/' . $name . '.css', $deps);
+        $deps = array($handle);
+    }
+    ns_enqueue_style_file('nasim-style', '/style.css', array('nasim-main'));
 }
 add_action('wp_enqueue_scripts', 'nasim_enqueue_theme_assets');
 
@@ -99,6 +159,15 @@ function ns_remove_empty_price_meta_query($meta_query, $q)
 }
 
 
+add_action('woocommerce_product_query', 'ns_filter_on_sale');
+function ns_filter_on_sale($q)
+{
+    if (!empty($_GET['on_sale'])) {
+        $q->set('post__in', array_merge(array(0), wc_get_product_ids_on_sale()));
+    }
+}
+
+
 /* =========================================================
    04. WOOCOMMERCE — گالری Swiper صفحه محصول
    ========================================================= */
@@ -122,16 +191,17 @@ function ns_custom_swiper_gallery()
     }
     echo '<div class="ns-custom-gallery-wrapper">';
     echo '<div class="swiper ns-main-swiper"><div class="swiper-wrapper">';
-    foreach ($all_ids as $id) {
+    foreach ($all_ids as $index => $id) {
         $full_img = wp_get_attachment_image_url($id, 'full');
-        echo '<div class="swiper-slide"><img src="' . esc_url($full_img) . '" alt=""/></div>';
+        $alt = get_post_meta($id, '_wp_attachment_image_alt', true) ?: $product->get_name();
+        echo '<div class="swiper-slide"><img src="' . esc_url($full_img) . '" alt="' . esc_attr($alt) . '"' . ($index ? ' loading="lazy"' : ' fetchpriority="high"') . '/></div>';
     }
     echo '</div><div class="swiper-pagination"></div></div>';
     if (count($all_ids) > 1) {
         echo '<div class="swiper ns-thumb-swiper"><div class="swiper-wrapper">';
         foreach ($all_ids as $id) {
             $thumb_img = wp_get_attachment_image_url($id, 'woocommerce_thumbnail');
-            echo '<div class="swiper-slide"><img src="' . esc_url($thumb_img) . '" alt=""/></div>';
+            echo '<div class="swiper-slide"><img src="' . esc_url($thumb_img) . '" alt="" loading="lazy"/></div>';
         }
         echo '</div></div>';
     }
@@ -275,8 +345,8 @@ function ns_custom_override_checkout_fields($fields)
     $fields['billing']['billing_postcode']['class'] = array('form-row-first');
     $fields['billing']['billing_postcode']['priority'] = 70;
 
-    $fields['billing']['billing_phone']['label'] = 'شماره موبایل (اختیاری)';
-    $fields['billing']['billing_phone']['required'] = false;
+    $fields['billing']['billing_phone']['label'] = 'شماره موبایل';
+    $fields['billing']['billing_phone']['required'] = true;
     $fields['billing']['billing_phone']['class'] = array('form-row-last');
     $fields['billing']['billing_phone']['priority'] = 80;
     $fields['billing']['billing_phone']['placeholder'] = 'مثلا ۰۹۱۲۱۲۳۴۵۶۷';
@@ -296,23 +366,36 @@ function ns_custom_default_address_fields($fields)
     return $fields;
 }
 
-add_filter('woocommerce_form_field', 'ns_fix_phone_field_label', 9999, 4);
-function ns_fix_phone_field_label($field, $key, $args, $value)
+function ns_normalize_mobile($value)
 {
-    if ($key === 'billing_phone') {
-        $field = preg_replace('/<span class="optional">.*?<\/span>/su', '', $field);
-        if (strpos($field, 'class="required"') === false) {
-            $field = preg_replace('/(<label[^>]*>.*?)(<\/label>)/su', '$1 <abbr class="required" title="ضروری">*</abbr>$2', $field, 1);
-        }
+    $digits = ns_acc_convert_persian_numbers((string) $value);
+    if (strpos($digits, '0098') === 0) {
+        $digits = '0' . substr($digits, 4);
+    } elseif (strlen($digits) === 12 && strpos($digits, '98') === 0) {
+        $digits = '0' . substr($digits, 2);
     }
-    return $field;
+    return $digits;
 }
 
-add_action('woocommerce_checkout_process', 'ns_validate_required_phone');
-function ns_validate_required_phone()
+add_filter('woocommerce_checkout_posted_data', 'ns_normalize_checkout_numbers');
+function ns_normalize_checkout_numbers($data)
 {
-    if (empty(trim($_POST['billing_phone'] ?? ''))) {
-        wc_add_notice('وارد کردن شماره تلفن الزامی است.', 'error');
+    if (!empty($data['billing_phone'])) {
+        $data['billing_phone'] = ns_normalize_mobile($data['billing_phone']);
+    }
+    foreach (array('billing_postcode', 'shipping_postcode') as $key) {
+        if (!empty($data[$key])) {
+            $data[$key] = ns_acc_convert_persian_numbers($data[$key]);
+        }
+    }
+    return $data;
+}
+
+add_action('woocommerce_after_checkout_validation', 'ns_validate_checkout_mobile', 10, 2);
+function ns_validate_checkout_mobile($data, $errors)
+{
+    if (!empty($data['billing_phone']) && !preg_match('/^09[0-9]{9}$/', $data['billing_phone'])) {
+        $errors->add('billing_phone_validation', 'شماره موبایل معتبر نیست. مثال: 09123456789', array('id' => 'billing_phone'));
     }
 }
 
@@ -326,14 +409,6 @@ function ns_custom_button_text()
 /* =========================================================
    07. ACCOUNT — Phone-only system
    ========================================================= */
-
-add_action('wp_enqueue_scripts', 'ns_acc_enqueue_assets', 999);
-function ns_acc_enqueue_assets()
-{
-    if (!function_exists('is_account_page') || !is_account_page())
-        return;
-    wp_enqueue_style('nasim-myaccount-style', get_template_directory_uri() . '/assets/css/account/_my-account.css', array('nasim-main'), '2.1.0');
-}
 
 function ns_acc_convert_persian_numbers($string)
 {
@@ -359,6 +434,15 @@ function ns_acc_get_user_phone($user_id)
         return $user->user_login;
     }
     return '';
+}
+
+add_filter('woocommerce_save_account_details_required_fields', 'ns_acc_email_not_required');
+function ns_acc_email_not_required($fields)
+{
+    if (!wp_get_current_user()->user_email) {
+        unset($fields['account_email']);
+    }
+    return $fields;
 }
 
 add_action('woocommerce_save_account_details_errors', 'ns_acc_handle_phone_only_account', 5, 2);
@@ -566,35 +650,13 @@ function ns_cart_plus_minus_script()
 
 
 /* =========================================================
-   09. CUSTOM OTP LOGIN — DIGITS 9.3
-   ========================================================= */
-
-add_action('wp_enqueue_scripts', 'ns_otp_enqueue_assets', 1000);
-function ns_otp_enqueue_assets()
-{
-    if (!function_exists('is_account_page') || !is_account_page()) {
-        return;
-    }
-    if (is_user_logged_in()) {
-        return;
-    }
-    wp_enqueue_style(
-        'ns-otp-login',
-        get_template_directory_uri() . '/assets/css/otp/_otp-login.css',
-        array('nasim-main'),
-        '2.0.0'
-    );
-}
-
-
-/* =========================================================
    10. SEARCH — جستجوی محصولات (دسکتاپ و موبایل)
    ========================================================= */
 
 add_filter('pre_get_posts', 'ns_include_products_in_search');
 function ns_include_products_in_search($query)
 {
-    if ($query->is_search && !is_admin() && $query->is_main_query()) {
+    if ($query->is_search && !is_admin() && $query->is_main_query() && !$query->get('post_type')) {
         $query->set('post_type', array('post', 'product'));
     }
     return $query;
@@ -610,6 +672,9 @@ function ns_ajax_search_script()
         (function ($) {
             if (typeof jQuery === 'undefined') return;
             $(document).ready(function () {
+                function esc(value) {
+                    return $('<div>').text(value == null ? '' : value).html().replace(/"/g, '&quot;');
+                }
                 function doSearch($target, query) {
                     if (!query || query.length < 2) { $target.hide().empty(); return; }
                     $target.html('<div class="ns-search-loading">در حال جستجو...</div>').show();
@@ -625,13 +690,13 @@ function ns_ajax_search_script()
                             }
                             var html = '';
                             $.each(response.data, function (index, product) {
-                                html += '<a href="' + product.url + '" class="ns-search-item">';
-                                if (product.image) { html += '<img src="' + product.image + '" alt="' + product.title + '">'; }
-                                html += '<div class="ns-search-info"><h4>' + product.title + '</h4>';
+                                html += '<a href="' + esc(product.url) + '" class="ns-search-item">';
+                                if (product.image) { html += '<img src="' + esc(product.image) + '" alt="' + esc(product.title) + '">'; }
+                                html += '<div class="ns-search-info"><h4>' + esc(product.title) + '</h4>';
                                 if (product.price) { html += '<div class="ns-search-price">' + product.price + '</div>'; }
                                 html += '</div></a>';
                             });
-                            var allUrl = '/?s=' + encodeURIComponent(query) + '&post_type=product';
+                            var allUrl = '<?php echo esc_js(home_url('/')); ?>?s=' + encodeURIComponent(query) + '&post_type=product';
                             html += '<a href="' + allUrl + '" class="ns-search-all-btn">مشاهده همه نتایج</a>';
                             $target.html(html).show();
                         },
@@ -732,47 +797,30 @@ function ns_mobile_search_overlay_script()
     <?php
 }
 
-add_action('wp_footer', 'ns_phone_error_on_submit', 100);
-function ns_phone_error_on_submit()
-{
-    if (!is_checkout())
-        return;
-    ?>
-    <script>
-        jQuery(document).ready(function ($) {
-            $(document).on('checkout_error', function () {
-                var $phone = $('#billing_phone');
-                var $row = $phone.closest('.form-row');
-                if ($phone.val().trim() === '') {
-                    $row.removeClass('woocommerce-validated').addClass('woocommerce-invalid woocommerce-invalid-required-field');
-                } else {
-                    $row.removeClass('woocommerce-invalid woocommerce-invalid-required-field').addClass('woocommerce-validated');
-                }
-            });
-            $(document).on('input', '#billing_phone', function () {
-                var $row = $(this).closest('.form-row');
-                if ($(this).val().trim() !== '') {
-                    $row.removeClass('woocommerce-invalid woocommerce-invalid-required-field').addClass('woocommerce-validated');
-                }
-            });
-            $(document.body).on('updated_checkout', function () {
-                var $phone = $('#billing_phone');
-                var $row = $phone.closest('.form-row');
-                if ($phone.val().trim() !== '') {
-                    $row.removeClass('woocommerce-invalid woocommerce-invalid-required-field');
-                }
-            });
-        });
-    </script>
-    <?php
-}
-
-
 /* =========================================================
    11. AJAX Add to Cart + Branded Toast
    ========================================================= */
 
 add_filter('woocommerce_enable_ajax_add_to_cart', '__return_true');
+
+function ns_cart_badge($class)
+{
+    $count = (function_exists('WC') && WC()->cart) ? WC()->cart->get_cart_contents_count() : 0;
+    return sprintf(
+        '<span class="%s"%s>%s</span>',
+        esc_attr($class),
+        $count > 0 ? '' : ' style="display:none"',
+        esc_html($count)
+    );
+}
+
+add_filter('woocommerce_add_to_cart_fragments', 'ns_cart_badge_fragments');
+function ns_cart_badge_fragments($fragments)
+{
+    $fragments['span.luxury-badge'] = ns_cart_badge('luxury-badge');
+    $fragments['span.art-mobile-badge'] = ns_cart_badge('art-mobile-badge');
+    return $fragments;
+}
 
 add_filter('woocommerce_loop_add_to_cart_args', 'ns_enable_loop_ajax_add_to_cart', 10, 2);
 function ns_enable_loop_ajax_add_to_cart($args, $product)
@@ -801,15 +849,6 @@ function ns_enqueue_ajax_cart_assets()
     if (function_exists('is_product') && is_product()) {
         wp_enqueue_script('wc-add-to-cart-variation');
     }
-}
-
-add_action('wp_head', 'ns_hide_native_notices_before_paint', 1);
-function ns_hide_native_notices_before_paint()
-{
-    if (is_admin() || !class_exists('WooCommerce')) {
-        return;
-    }
-    echo '<style id="ns-native-notices-preload">body:not(.ns-toasts-ready) .woocommerce-message, body:not(.ns-toasts-ready) .woocommerce-info, body:not(.ns-toasts-ready) .woocommerce-error { visibility:hidden !important; }</style>';
 }
 
 add_action('wp_footer', 'ns_ajax_cart_and_toast_ui', 100);
@@ -1072,27 +1111,23 @@ function ns_ajax_cart_and_toast_ui()
 
             function nsCaptureWooNotices(root) {
                 var $root = root ? $(root) : $(document);
-                var selectors = '.woocommerce-message, .woocommerce-info, .woocommerce-error';
+                // Errors and info notices stay on the page so the customer can read and act on them
+                if ($('body').is('.woocommerce-checkout, .woocommerce-account')) return;
+                var selectors = '.woocommerce-message';
                 var $notices = $root.find(selectors);
                 if ($root.is && $root.is(selectors)) {
                     $notices = $notices.add($root);
                 }
                 $notices.each(function () {
                     var $notice = $(this);
-                    if ($notice.data('nsToastProcessed')) return;
+                    if ($notice.data('nsToastProcessed') || $notice.find('.restore-item').length) return;
                     $notice.data('nsToastProcessed', true);
-                    var isError = $notice.hasClass('woocommerce-error');
-                    var isInfo = $notice.hasClass('woocommerce-info');
                     var $copy = $notice.clone();
                     $copy.find('a, button, script, style').remove();
                     var message = $.trim($copy.text().replace(/\s+/g, ' '));
                     if (!message) return;
                     $notice.remove();
-                    showNsToast(message, isError);
-                    if (isInfo && !$toast.hasClass('ns-toast-error')) {
-                        $toast.find('.ns-toast-title').text('اطلاع‌رسانی');
-                        $toast.find('.ns-toast-cart-link').hide();
-                    }
+                    showNsToast(message, false);
                 });
             }
 
@@ -1105,7 +1140,7 @@ function ns_ajax_cart_and_toast_ui()
             });
 
             nsCaptureWooNotices(document);
-            $('body').addClass('ns-toasts-ready');
+            
 
             if (window.MutationObserver) {
                 var nsNoticeObserver = new MutationObserver(function (mutations) {
@@ -1141,21 +1176,20 @@ function ns_ajax_cart_and_toast_ui()
                     $form.find('button[name="add-to-cart"]').val() ||
                     $form.find('input[name="product_id"]').val(), 10
                 );
-                if (!productId && !isVariation) return;
+                if (!productId) return;
                 e.preventDefault();
                 var $button = $form.find('.single_add_to_cart_button').first();
                 if ($button.hasClass('loading') || $button.hasClass('ns-ajax-loading')) return;
                 var data = $form.serializeArray();
-                if (productId) data.push({ name: 'product_id', value: productId });
+                // WooCommerce (WC_Form_Handler) adds the item using the add-to-cart field
+                data = data.filter(function (item) { return item.name !== 'add-to-cart'; });
+                data.push({ name: 'add-to-cart', value: productId });
                 var quantity = parseFloat($form.find('input.qty').val()) || 1;
                 data = data.filter(function (item) { return item.name !== 'quantity'; });
                 data.push({ name: 'quantity', value: quantity });
-                if (isVariation) {
-                    data.push({ name: 'variation_id', value: $form.find('input[name="variation_id"]').val() });
-                }
                 var ajaxUrl = (window.wc_add_to_cart_params && wc_add_to_cart_params.wc_ajax_url)
-                    ? wc_add_to_cart_params.wc_ajax_url.toString().replace('%%endpoint%%', 'add_to_cart')
-                    : window.location.origin + '/?wc-ajax=add_to_cart';
+                    ? wc_add_to_cart_params.wc_ajax_url.toString().replace('%%endpoint%%', 'ns_add_to_cart')
+                    : window.location.origin + '/?wc-ajax=ns_add_to_cart';
                 $button.addClass('loading ns-ajax-loading').prop('disabled', true);
                 $.ajax({
                     type: 'POST',
@@ -1163,30 +1197,17 @@ function ns_ajax_cart_and_toast_ui()
                     data: $.param(data),
                     dataType: 'json'
                 }).done(function (response) {
-                    if (!response || response.error) {
-                        if (response && response.fragments) {
-                            $.each(response.fragments, function (selector, html) {
-                                $(selector).replaceWith(html);
-                            });
-                            $(document.body).trigger('added_to_cart', [response.fragments, response.cart_hash, $button]);
-                            showNsToast('محصول به سبد خرید اضافه شد.', false);
-                            return;
-                        }
-                        var errorMessage = (response && response.product_url)
-                            ? 'این محصول در حال حاضر قابل افزودن نیست. لطفاً گزینه‌های رنگ/سایز را بررسی کنید.'
-                            : 'افزودن محصول انجام نشد. لطفاً دوباره تلاش کنید.';
-                        showNsToast(errorMessage, true);
+                    if (!response || !response.fragments) {
+                        var errorMessage = (response && response.data && response.data.message) || 'افزودن محصول انجام نشد. لطفاً دوباره تلاش کنید.';
+                        showNsToast($('<div>').html(errorMessage).text(), true);
                         return;
                     }
-                    if (response.fragments) {
-                        $.each(response.fragments, function (selector, html) {
-                            $(selector).replaceWith(html);
-                        });
-                    }
+                    $.each(response.fragments, function (selector, html) {
+                        $(selector).replaceWith(html);
+                    });
                     $(document.body).trigger('added_to_cart', [response.fragments, response.cart_hash, $button]);
                     $button.addClass('added');
                     $(document.body).trigger('wc_cart_button_updated', [$button]);
-                    showNsToast('محصول به سبد خرید اضافه شد.', false);
                 }).fail(function (xhr) {
                     var message = 'ارتباط با فروشگاه برقرار نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.';
                     if (xhr.responseJSON && xhr.responseJSON.message) {
@@ -1200,6 +1221,40 @@ function ns_ajax_cart_and_toast_ui()
         });
     </script>
     <?php
+}
+
+
+/* AJAX endpoint for the single product form.
+   The item itself is added by WC_Form_Handler::add_to_cart_action on wp_loaded,
+   so variations, custom attributes and plugin validation behave like a normal submit. */
+function ns_is_add_to_cart_request()
+{
+    return isset($_GET['wc-ajax']) && 'ns_add_to_cart' === $_GET['wc-ajax'];
+}
+
+add_filter('pre_option_woocommerce_cart_redirect_after_add', 'ns_no_redirect_on_ajax_add');
+function ns_no_redirect_on_ajax_add($value)
+{
+    return ns_is_add_to_cart_request() ? 'no' : $value;
+}
+
+add_filter('woocommerce_add_to_cart_redirect', 'ns_no_redirect_url_on_ajax_add', 999);
+function ns_no_redirect_url_on_ajax_add($url)
+{
+    return ns_is_add_to_cart_request() ? false : $url;
+}
+
+add_action('wc_ajax_ns_add_to_cart', 'ns_ajax_add_to_cart_response');
+function ns_ajax_add_to_cart_response()
+{
+    $errors = wc_get_notices('error');
+    wc_clear_notices();
+    if (!empty($errors)) {
+        $first = reset($errors);
+        $message = is_array($first) ? $first['notice'] : $first;
+        wp_send_json_error(array('message' => wp_strip_all_tags($message)));
+    }
+    WC_AJAX::get_refreshed_fragments();
 }
 
 
@@ -1230,6 +1285,9 @@ function nasim_custom_empty_shop()
         <p class="nasim-empty-shop__text">
             در حال حاضر محصولی برای نمایش وجود ندارد. می‌توانید از صفحه اصلی یا سایر دسته‌بندی‌ها دیدن کنید.
         </p>
+        <?php if (!empty($_GET['min_price']) || !empty($_GET['max_price']) || !empty($_GET['product_cat']) || !empty($_GET['on_sale'])) : ?>
+            <button type="button" class="ns-filter-btn">تغییر فیلترها</button>
+        <?php endif; ?>
         <a href="<?php echo esc_url(home_url('/')); ?>" class="nasim-empty-shop__btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round">
@@ -1251,46 +1309,38 @@ add_action('template_redirect', 'ns_redirect_guest_checkout_to_login');
 function ns_redirect_guest_checkout_to_login()
 {
     if (is_checkout() && !is_wc_endpoint_url() && !is_user_logged_in()) {
-        setcookie(
-            'ns_checkout_redirect',
-            wc_get_checkout_url(),
-            time() + 3600,
-            COOKIEPATH,
-            COOKIE_DOMAIN
-        );
-        $login_url = get_permalink(get_option('woocommerce_myaccount_page_id'));
-        wp_safe_redirect($login_url);
+        ns_set_checkout_cookie('1', time() + 3600);
+        wp_safe_redirect(wc_get_page_permalink('myaccount'));
         exit;
     }
+}
+
+function ns_set_checkout_cookie($value, $expires)
+{
+    setcookie('ns_checkout_redirect', $value, $expires, COOKIEPATH ? COOKIEPATH : '/', COOKIE_DOMAIN, is_ssl(), true);
 }
 
 add_filter('login_redirect', 'ns_force_redirect_to_checkout_after_login', 999, 3);
 function ns_force_redirect_to_checkout_after_login($redirect_to, $requested_redirect_to, $user)
 {
-    if (isset($_COOKIE['ns_checkout_redirect']) && !empty($_COOKIE['ns_checkout_redirect'])) {
-        $checkout_url = esc_url_raw($_COOKIE['ns_checkout_redirect']);
-        setcookie('ns_checkout_redirect', '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN);
-        if (!empty($checkout_url)) {
-            return $checkout_url;
-        }
-    }
-    if (!empty($requested_redirect_to) && strpos($requested_redirect_to, 'checkout') !== false) {
-        return $requested_redirect_to;
+    if ($user instanceof WP_User && !empty($_COOKIE['ns_checkout_redirect'])) {
+        ns_set_checkout_cookie('', time() - 3600);
+        return wc_get_checkout_url();
     }
     return $redirect_to;
 }
 
-add_action('wp_footer', 'ns_js_fallback_redirect_to_checkout', 999);
-function ns_js_fallback_redirect_to_checkout()
+// OTP (Digits) logs in by AJAX and returns to the account page: send the customer on before any output
+add_action('template_redirect', 'ns_resume_checkout_after_login', 20);
+function ns_resume_checkout_after_login()
 {
-    if (is_user_logged_in() && is_account_page() && isset($_COOKIE['ns_checkout_redirect']) && !empty($_COOKIE['ns_checkout_redirect'])) {
-        $checkout_url = esc_url_raw($_COOKIE['ns_checkout_redirect']);
-        setcookie('ns_checkout_redirect', '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN);
-        ?>
-        <script>
-            window.location.href = '<?php echo esc_js($checkout_url); ?>';
-        </script>
-        <?php
+    if (!is_user_logged_in() || !is_account_page() || is_wc_endpoint_url() || empty($_COOKIE['ns_checkout_redirect'])) {
+        return;
+    }
+    ns_set_checkout_cookie('', time() - 3600);
+    if (WC()->cart && !WC()->cart->is_empty()) {
+        wp_safe_redirect(wc_get_checkout_url());
+        exit;
     }
 }
 
@@ -1299,10 +1349,11 @@ function ns_js_fallback_redirect_to_checkout()
    14. Price Format
    ========================================================= */
 
-add_filter('wc_price', function ($return, $price, $args, $unformatted_price, $original_price) {
-    $return = str_replace('.', '٬', $return);
-    return $return;
-}, 10, 5);
+add_filter('wc_get_price_thousand_separator', 'ns_price_thousand_separator');
+function ns_price_thousand_separator($separator)
+{
+    return (!is_admin() || wp_doing_ajax()) && '.' === $separator ? '٬' : $separator;
+}
 
 
 /* =========================================================
@@ -1321,7 +1372,7 @@ function ns_single_product_qty_script()
             $(document).on('click', 'body.single-product form.cart div.quantity', function (e) {
                 var $box = $(this);
                 var $input = $box.find('input.qty');
-                if (!$input.length) return;
+                if (!$input.length || $(e.target).is('input')) return;
 
                 var rect = this.getBoundingClientRect();
                 var clickX = e.clientX - rect.left;

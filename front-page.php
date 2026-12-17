@@ -1,6 +1,7 @@
 <?php get_header(); ?>
 
 <main class="home-main-content">
+    <h1 class="screen-reader-text"><?php echo esc_html(get_bloginfo('name') . ' — فروشگاه پوشاک زنانه'); ?></h1>
 
     <section class="hero-section">
 
@@ -41,18 +42,21 @@
                     <?php
 
                     $has_any_slide = false;
+                    $ns_field = function ($name) {
+                        return function_exists('get_field') ? get_field($name) : '';
+                    };
 
                     for ($i = 1; $i <= 3; $i++):
 
-                        $desktop_img = get_field(
+                        $desktop_img = $ns_field(
                             'slide_' . $i . '_desktop'
                         );
 
-                        $mobile_img = get_field(
+                        $mobile_img = $ns_field(
                             'slide_' . $i . '_mobile'
                         );
 
-                        $link = get_field(
+                        $link = $ns_field(
                             'slide_' . $i . '_link'
                         );
 
@@ -74,18 +78,12 @@
 
                                 <a href="<?php echo esc_url($slide_link); ?>">
 
-                                    <!-- دسکتاپ -->
-
-                                    <img src="<?php echo esc_url($desktop_img); ?>" alt="نسیم استایل"
-                                        class="hero-banner-img desktop-banner"
-                                        loading="<?php echo $i === 1 ? 'eager' : 'lazy'; ?>">
-
-                                    <!-- موبایل -->
-
-                                    <img src="<?php echo esc_url($mobile_img_src); ?>" alt="نسیم استایل"
-                                        class="hero-banner-img mobile-banner"
-                                        loading="<?php echo $i === 1 ? 'eager' : 'lazy'; ?>">
-
+                                    <picture>
+                                        <source media="(max-width: 768px)" srcset="<?php echo esc_url($mobile_img_src); ?>">
+                                        <img src="<?php echo esc_url($desktop_img); ?>" alt="نسیم استایل"
+                                            class="hero-banner-img ns-hero-img"
+                                            <?php echo $i === 1 ? 'fetchpriority="high"' : 'loading="lazy"'; ?>>
+                                    </picture>
                                 </a>
 
                             </div>
@@ -212,7 +210,7 @@
                 </div>
 
                 <!-- دکمه مشاهده همه در بالا سمت چپ -->
-                <a href="<?php echo esc_url(site_url('/shop/?orderby=date')); ?>" class="bs-see-all">
+                <a href="<?php echo esc_url(add_query_arg('orderby', 'date', wc_get_page_permalink('shop'))); ?>" class="bs-see-all">
                     مشاهده همه <span>←</span>
                 </a>
             </div>
@@ -370,7 +368,7 @@
                         <p>محبوب‌ترین انتخاب‌های نسیم استایل</p>
                     </div>
 
-                    <a href="<?php echo esc_url(site_url('/shop/')); ?>" class="bs-see-all">
+                    <a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>" class="bs-see-all">
                         مشاهده همه <span>←</span>
                     </a>
                 </div>
@@ -406,7 +404,7 @@
 
             <!-- بخش چپ: بنر -->
             <div class="bs-banner-wrapper">
-                <a href="<?php echo esc_url(site_url('/shop/')); ?>" class="bs-banner-link">
+                <a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>" class="bs-banner-link">
                     <img src="<?php echo get_template_directory_uri(); ?>/assets/icons/banerpor.jpg"
                         alt="پرفروش‌ترین محصولات نسیم استایل" class="bs-banner-img" loading="lazy" decoding="async">
                     <div class="bs-banner-content">
@@ -419,22 +417,6 @@
     </section>
 
     <!-- اسکریپت Swiper -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            new Swiper('.bsSwiper', {
-                slidesPerView: 2.2, /* موبایل */
-                spaceBetween: 10,
-                grabCursor: true,
-                breakpoints: {
-                    480: { slidesPerView: 2.5, spaceBetween: 12 },
-                    768: { slidesPerView: 3.5, spaceBetween: 16 },
-                    1024: { slidesPerView: 4.5, spaceBetween: 18 },
-                    1200: { slidesPerView: 5.5, spaceBetween: 20 },
-                    1400: { slidesPerView: 6, spaceBetween: 20 } /* نمایش ۶ محصول در مانیتورهای بزرگ */
-                }
-            });
-        });
-    </script>
 
 
 
@@ -460,7 +442,7 @@
 
             <!-- بخش راست: بنر حراج (Special Offer) -->
             <div class="sale-banner-wrapper">
-                <a href="<?php echo esc_url(site_url('/shop/?on_sale=1')); ?>" class="bs-banner-link sale-banner-style">
+                <a href="<?php echo esc_url(add_query_arg('on_sale', '1', wc_get_page_permalink('shop'))); ?>" class="bs-banner-link sale-banner-style">
                     <!-- عکس بنر حراج (می‌توانید یک عکس جذاب با تم قرمز/بنفش ملایم بگذارید) -->
                     <img src="<?php echo get_template_directory_uri(); ?>/assets/icons/off.jpeg" alt="حراج ویژه"
                         class="bs-banner-img" loading="lazy">
@@ -649,7 +631,7 @@
                         <p class="ns-vip-desc">با عضویت در باشگاه، از تخفیف‌های ویژه، ارسال رایگان و دسترسی زودهنگام به
                             کالکشن‌های جدید بهره‌مند شوید.</p>
 
-                        <a href="<?php echo esc_url(site_url('/my_account/')); ?>" class="ns-vip-btn">
+                        <a href="<?php echo esc_url(wc_get_page_permalink('myaccount')); ?>" class="ns-vip-btn">
                             عضویت و دریافت هدیه
                         </a>
                     </div>
@@ -676,19 +658,6 @@
 
     </section>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const bsSwiper = new Swiper('.bsSwiper', {
-                slidesPerView: 2.1, /* موبایل: دیدن بخشی از کارت بعدی برای هدایت کاربر */
-                spaceBetween: 12,
-                grabCursor: true,
-                breakpoints: {
-                    768: { slidesPerView: 3, spaceBetween: 16 },
-                    1024: { slidesPerView: 3.5, spaceBetween: 20 }
-                }
-            });
-        });
-    </script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -733,7 +702,7 @@
 
                 <div class="boutique-social-links">
                     <!-- اینستاگرام -->
-                    <a href="#" class="b-social-pill ig-style" target="_blank">
+                    <a href="https://www.instagram.com/bynasimstyle" rel="noopener" class="b-social-pill ig-style" target="_blank">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
@@ -744,7 +713,7 @@
                     </a>
 
                     <!-- تلگرام -->
-                    <a href="#" class="b-social-pill tg-style" target="_blank">
+                    <a href="https://t.me/bynasimstyle" rel="noopener" class="b-social-pill tg-style" target="_blank">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -752,16 +721,7 @@
                         <span>تلگرام</span>
                     </a>
 
-                    <!-- ایتا -->
-                    <a href="#" class="b-social-pill ei-style" target="_blank">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path
-                                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z">
-                            </path>
-                        </svg>
-                        <span>ایتا</span>
-                    </a>
+
                 </div>
             </div>
 
@@ -998,7 +958,3 @@
 </script>
 
 <?php get_footer(); ?>
-
-</body>
-
-</html>

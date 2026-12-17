@@ -31,7 +31,7 @@ if ( $rating_count > 0 ) : ?>
 
 				<?php if ( $review_count == 1 ) : ?>
 
-					(۱ دی	دگاه مشتری)
+					(۱ دیدگاه مشتری)
 
 				<?php else : ?>
 

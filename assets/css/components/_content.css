@@ -1,0 +1,76 @@
+/* =========================================================
+   SHARED — accessibility, simple content pages, search, 404
+   ========================================================= */
+.screen-reader-text {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+form.ns-search-input-wrapper,
+.msf-form {
+    margin: 0;
+}
+
+.msf-form {
+    flex: 1;
+    display: flex;
+}
+
+.msf-form .msf-input {
+    width: 100%;
+}
+
+a.contact-value {
+    color: inherit;
+}
+
+.ns-content {
+    width: min(760px, 92%);
+    margin: var(--space-7) auto;
+    min-height: 50vh;
+    line-height: 2;
+}
+
+.ns-content--wide {
+    width: var(--container-width);
+}
+
+.ns-content h1 {
+    font-size: var(--font-xl);
+    line-height: 1.7;
+}
+
+.ns-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+}
+
+.ns-content__meta {
+    color: var(--text-muted);
+    font-size: var(--font-sm);
+}
+
+.ns-content__btn {
+    display: inline-block;
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-xs);
+    background: var(--primary-color);
+    color: var(--white);
+}
+
+.ns-search-input[type="search"],
+.msf-input[type="search"] {
+    -webkit-appearance: none;
+    appearance: none;
+}

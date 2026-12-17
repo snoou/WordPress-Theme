@@ -42,6 +42,8 @@ if ( ! wc_ship_to_billing_address_only() && wc_shipping_enabled() ) {
                 $address   = wc_get_account_formatted_address( $name );
                 $edit_link = wc_get_endpoint_url( 'edit-address', $name );
                 $state     = get_user_meta( $customer_id, $name . '_state', true );
+                $states    = WC()->countries->get_states( get_user_meta( $customer_id, $name . '_country', true ) ?: WC()->countries->get_base_country() );
+                $state     = isset( $states[ $state ] ) ? $states[ $state ] : $state;
                 $city      = get_user_meta( $customer_id, $name . '_city', true );
                 $address_1 = get_user_meta( $customer_id, $name . '_address_1', true );
                 $postcode  = get_user_meta( $customer_id, $name . '_postcode', true );

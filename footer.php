@@ -1,15 +1,10 @@
-<?php wp_footer(); ?>
-
-</body>
-
-</html>
 <footer class="ns-footer">
 
     <!-- تزئینات گل یاس (عکس‌های بدون پس‌زمینه خود را جایگزین کنید) -->
-    <img src="<?php echo get_template_directory_uri(); ?>/assets/images/yas-flower-right.png" alt=""
-        class="footer-floral footer-floral-top-right" loading="lazy">
-    <img src="<?php echo get_template_directory_uri(); ?>/assets/images/yas-flower-left.png" alt=""
-        class="footer-floral footer-floral-bottom-left" loading="lazy">
+    <?php if (file_exists(get_template_directory() . '/assets/images/yas-flower-right.png')) : ?><img src="<?php echo get_template_directory_uri(); ?>/assets/images/yas-flower-right.png" alt=""
+        class="footer-floral footer-floral-top-right" loading="lazy"><?php endif; ?>
+    <?php if (file_exists(get_template_directory() . '/assets/images/yas-flower-left.png')) : ?><img src="<?php echo get_template_directory_uri(); ?>/assets/images/yas-flower-left.png" alt=""
+        class="footer-floral footer-floral-bottom-left" loading="lazy"><?php endif; ?>
 
     <div class="footer-container">
 
@@ -22,7 +17,7 @@
             </p>
 
             <div class="footer-socials">
-                <a href="#" aria-label="اینستاگرام" class="social-btn">
+                <a href="https://www.instagram.com/bynasimstyle" target="_blank" rel="noopener" aria-label="اینستاگرام" class="social-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
                         <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
@@ -30,13 +25,13 @@
                         <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                     </svg>
                 </a>
-                <a href="#" aria-label="تلگرام" class="social-btn">
+                <a href="https://t.me/bynasimstyle" target="_blank" rel="noopener" aria-label="تلگرام" class="social-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
                         <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                     </svg>
                 </a>
-                <a href="#" aria-label="واتساپ" class="social-btn">
+                <a href="https://ble.ir/bynasimstyle_support" target="_blank" rel="noopener" aria-label="بله" class="social-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
                         <path
@@ -51,11 +46,11 @@
         <div class="footer-col footer-links">
             <h4 class="footer-title">دسترسی سریع</h4>
             <ul>
-                <li><a href="<?php echo esc_url(site_url('/shop/')); ?>">فروشگاه</a></li>
+                <li><a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>">فروشگاه</a></li>
                 <li><a href="<?php echo esc_url(site_url('/blog/')); ?>">مجله استایل</a></li>
-                <li><a href="<?php echo esc_url(site_url('/my_account/')); ?>">حساب کاربری من</a></li>
-                <li><a href="<?php echo esc_url(site_url('/faq/')); ?>">سوالات متداول</a></li>
-                <li><a href="<?php echo esc_url(site_url('/terms/')); ?>">قوانین و مقررات</a></li>
+                <li><a href="<?php echo esc_url(wc_get_page_permalink('myaccount')); ?>">حساب کاربری من</a></li>
+                <?php if (get_page_by_path('faq')) : ?><li><a href="<?php echo esc_url(site_url('/faq/')); ?>">سوالات متداول</a></li><?php endif; ?>
+                <?php if (get_page_by_path('terms')) : ?><li><a href="<?php echo esc_url(site_url('/terms/')); ?>">قوانین و مقررات</a></li><?php endif; ?>
             </ul>
         </div>
 
@@ -71,7 +66,7 @@
                         </path>
                     </svg>
                     <span class="contact-label">موبایل</span>
-                    <span class="contact-value">09367786351</span>
+                    <a class="contact-value" href="tel:+989367786351">09367786351</a>
                 </li>
                 <li>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -80,7 +75,7 @@
                         <polyline points="22,6 12,13 2,6"></polyline>
                     </svg>
                     <span class="contact-label">ایمیل</span>
-                    <span class="contact-value">bynasimstyle@gmail.com</span>
+                    <a class="contact-value" href="mailto:bynasimstyle@gmail.com">bynasimstyle@gmail.com</a>
                 </li>
                 <li>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -97,8 +92,8 @@
                         <circle cx="12" cy="12" r="10"></circle>
                         <polyline points="12 6 12 12 16 14"></polyline>
                     </svg>
-                    <span class="contact-label">ساعت کاری</span>
-                    <span class="contact-value">شنبه تا پنجشنبه ۱۰ صبح تا ۸ شب</span>
+                    <span class="contact-label">پشتیبانی</span>
+                    <span class="contact-value">۲۴ ساعته، تمام روزهای هفته</span>
                 </li>
             </ul>
         </div>
@@ -111,10 +106,12 @@
                   <a class="enamad-box" referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=9128420&Code=u8ECPcdtJeRpnAL5XPcYFoGOWen3HJtS'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=9128420&Code=u8ECPcdtJeRpnAL5XPcYFoGOWen3HJtS' alt='' style='cursor:pointer' code='u8ECPcdtJeRpnAL5XPcYFoGOWen3HJtS'></a>
 
                 <!-- جایگاه ساماندهی یا درگاه پرداخت -->
-                <a href="#" class="enamad-box" aria-label="درگاه امن">
+                <?php if (file_exists(get_template_directory() . '/assets/images/zarinpal-placeholder.png')) : ?>
+                <span class="enamad-box">
                     <img src="<?php echo get_template_directory_uri(); ?>/assets/images/zarinpal-placeholder.png"
                         alt="درگاه پرداخت" loading="lazy">
-                </a>
+                </span>
+                <?php endif; ?>
             </div>
         </div>
 

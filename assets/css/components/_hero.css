@@ -181,3 +181,11 @@
     .hero-flower-5 { width: 43px; }
     .hero-flower-6 { width: 35px; } */
 }
+
+@media (max-width: 768px) {
+    .hero-banner-img.ns-hero-img {
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        height: 198px;
+    }
+}

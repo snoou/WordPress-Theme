@@ -55,17 +55,18 @@ $features = array(
 {
     "@context": "https://schema.org",
     "@graph": [
+        <?php if ( ! class_exists('RankMath') ) : ?>
         {
             "@type": "Organization",
             "@id": "<?php echo esc_url( home_url('/') ); ?>#organization",
             "name": "نسیم استایل",
             "url": "<?php echo esc_url( home_url('/') ); ?>",
             "logo": "<?php echo esc_url( $logo_url ); ?>",
-            "foundingDate": "2016",
             "description": "فروشگاه آنلاین پوشاک زنانه، مردانه و بچگانه با ۸ سال تجربه",
             "areaServed": "IR",
             "contactPoint": { "@type": "ContactPoint", "contactType": "customer service", "availableLanguage": "Persian" }
         },
+        <?php endif; ?>
         {
             "@type": "AboutPage",
             "@id": "<?php echo esc_url( $page_url ); ?>#aboutpage",
@@ -74,6 +75,7 @@ $features = array(
             "inLanguage": "fa-IR",
             "isPartOf": { "@id": "<?php echo esc_url( home_url('/') ); ?>#organization" }
         },
+        <?php if ( ! class_exists('RankMath') ) : ?>
         {
             "@type": "BreadcrumbList",
             "itemListElement": [
@@ -81,6 +83,7 @@ $features = array(
                 { "@type": "ListItem", "position": 2, "name": "درباره ما", "item": "<?php echo esc_url( $page_url ); ?>" }
             ]
         },
+        <?php endif; ?>
         {
             "@type": "FAQPage",
             "mainEntity": [

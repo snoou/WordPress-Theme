@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="<?php bloginfo('charset'); ?>">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php wp_head(); ?>
 </head>
 
@@ -32,25 +32,23 @@
 
                 <!-- باکس جستجوی دسکتاپ -->
                 <div class="ns-ajax-search desktop-search">
-                    <div class="ns-search-input-wrapper">
-                        <input type="text" class="ns-search-input ajax-search-field" placeholder="جستجوی محصول..."
+                    <form class="ns-search-input-wrapper" role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>">
+                        <input type="hidden" name="post_type" value="product">
+                        <input type="search" name="s" aria-label="جستجوی محصول" class="ns-search-input ajax-search-field" placeholder="جستجوی محصول..."
                             autocomplete="off">
                         <svg class="ns-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                    </div>
+                    </form>
                     <div class="ns-search-results"></div>
                 </div>
 
-                <?php $cart_count = WC()->cart->get_cart_contents_count(); ?>
                 <a href="<?php echo esc_url(wc_get_cart_url()); ?>" class="luxury-icon-btn">
                     <img src="<?php echo get_template_directory_uri(); ?>/assets/icons/Cart.svg" alt="سبد خرید"
                         class="desktop-svg-img">
-                    <?php if ($cart_count > 0): ?>
-                        <span class="luxury-badge"><?php echo esc_html($cart_count); ?></span>
-                    <?php endif; ?>
+                    <?php echo ns_cart_badge('luxury-badge'); ?>
                 </a>
                 <a href="<?php echo esc_url(get_permalink(get_option('woocommerce_myaccount_page_id'))); ?>"
                     class="luxury-icon-btn">
@@ -90,8 +88,11 @@
 ========================================= -->
     <div class="mobile-search-overlay mobile-only">
         <div class="msf-header">
-            <input type="text" class="msf-input ajax-search-field" placeholder="نام محصول را تایپ کنید..."
+            <form class="msf-form" role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>">
+                <input type="hidden" name="post_type" value="product">
+                <input type="search" name="s" aria-label="جستجوی محصول" class="msf-input ajax-search-field" placeholder="نام محصول را تایپ کنید..."
                 autocomplete="off">
+            </form>
             <button class="msf-close">&times;</button>
         </div>
         <div class="ns-search-results msf-results">
@@ -139,9 +140,7 @@
             <div class="art-nav-icon position-relative">
                 <img src="<?php echo get_template_directory_uri(); ?>/assets/icons/cartshop.png" alt="سبد خرید"
                     class="mobile-svg-img">
-                <?php if ($cart_count > 0): ?>
-                    <span class="art-mobile-badge"><?php echo esc_html($cart_count); ?></span>
-                <?php endif; ?>
+                <?php echo ns_cart_badge('art-mobile-badge'); ?>
             </div>
         </a>
         <a href="<?php echo esc_url(get_permalink(get_option('woocommerce_myaccount_page_id'))); ?>"

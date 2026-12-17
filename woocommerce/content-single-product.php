@@ -5,7 +5,10 @@ global $product;
 do_action('woocommerce_before_single_product'); // اعلان‌های ووکامرس
 if (post_password_required()) { echo get_the_password_form(); return; }
 $attrs = array_filter($product->get_attributes(), function ($a) { return $a->get_visible() && !$a->get_variation(); });
-WC()->structured_data->generate_product_data($product); // سئو
+// ووکامرس خودش این بخش‌ها را چاپ نمی‌کند، چون قالب جای آن‌ها را دستی تعیین کرده؛ هوک برای افزونه‌ها (اقساط، علاقه‌مندی و ...) باقی می‌ماند
+foreach (array('title' => 5, 'rating' => 10, 'price' => 10, 'excerpt' => 20, 'add_to_cart' => 30, 'meta' => 40, 'sharing' => 50) as $part => $priority) {
+    remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_' . $part, $priority);
+}
 ?>
 <div id="product-<?php the_ID(); ?>" <?php wc_product_class('nsp', $product); ?>>
   <?php woocommerce_breadcrumb(); ?>
@@ -44,6 +47,12 @@ WC()->structured_data->generate_product_data($product); // سئو
       <div class="nsp-price"><?php woocommerce_template_single_price(); ?></div>
       <?php woocommerce_template_single_add_to_cart(); ?>
       <?php woocommerce_template_single_meta(); ?>
+      <?php do_action('woocommerce_single_product_summary'); // افزونه‌ها و Schema محصول ?>
+      <ul class="nsp-trust">
+        <li>ارسال با پست پیشتاز به سراسر ایران، معمولاً ۲ تا ۴ روز کاری</li>
+        <li>تعویض یا بازگشت کالای دارای ایراد تا ۱۴ روز</li>
+        <li>پرداخت از درگاه بانکی</li>
+      </ul>
     </aside>
   </div>
 
