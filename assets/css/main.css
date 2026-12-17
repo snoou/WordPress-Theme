@@ -55,3 +55,8 @@
 .woocommerce-privacy-policy-text {
     display: none !important;
 }
+
+
+.quantity{
+    display: none;
+}
