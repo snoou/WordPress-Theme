@@ -18,6 +18,7 @@
  *   12. Empty Cart / Empty Shop
  *   13. Guest Checkout Redirect
  *   14. Price Format
+ *   15. Single Product — خرید (اقساط، نوار خرید موبایل، تخفیف) ← inc/product-buy.php
  */
 
 if (!defined('ABSPATH'))
@@ -189,19 +190,42 @@ function ns_custom_swiper_gallery()
         echo '<div class="ns-custom-gallery"><img src="' . wc_placeholder_img_src() . '" alt="Placeholder"/></div>';
         return;
     }
+    $count = count($all_ids);
+    $thumb_size = (function_exists('has_image_size') && has_image_size('woocommerce_gallery_thumbnail')) ? 'woocommerce_gallery_thumbnail' : 'woocommerce_thumbnail';
+
     echo '<div class="ns-custom-gallery-wrapper">';
     echo '<div class="swiper ns-main-swiper"><div class="swiper-wrapper">';
     foreach ($all_ids as $index => $id) {
-        $full_img = wp_get_attachment_image_url($id, 'full');
         $alt = get_post_meta($id, '_wp_attachment_image_alt', true) ?: $product->get_name();
-        echo '<div class="swiper-slide"><img src="' . esc_url($full_img) . '" alt="' . esc_attr($alt) . '"' . ($index ? ' loading="lazy"' : ' fetchpriority="high"') . '/></div>';
+        // نمایش با سایز large (سبک‌تر)، نسخهٔ کامل فقط برای نمای بزرگ (data-full)
+        $attr = array(
+            'alt' => $alt,
+            'sizes' => '(max-width: 767px) 92vw, (max-width: 1024px) 48vw, 560px',
+            'data-full' => wp_get_attachment_image_url($id, 'full'),
+            'decoding' => 'async',
+            'loading' => $index ? 'lazy' : 'eager',
+        );
+        if (!$index) {
+            $attr['fetchpriority'] = 'high';
+        }
+        $img = wp_get_attachment_image($id, 'large', false, $attr);
+        if ($img) {
+            echo '<div class="swiper-slide">' . $img . '</div>';
+        }
     }
-    echo '</div><div class="swiper-pagination"></div></div>';
-    if (count($all_ids) > 1) {
-        echo '<div class="swiper ns-thumb-swiper"><div class="swiper-wrapper">';
+    echo '</div>';
+    if ($count > 1) {
+        echo '<div class="swiper-pagination"></div>';
+    }
+    echo '</div>';
+    if ($count > 1) {
+        // نوار تصاویر کوچک (هم دسکتاپ هم موبایل) تا کاربر بداند عکس‌های دیگر هم هست
+        echo '<div class="swiper ns-thumb-swiper" aria-label="تصاویر محصول"><div class="swiper-wrapper">';
         foreach ($all_ids as $id) {
-            $thumb_img = wp_get_attachment_image_url($id, 'woocommerce_thumbnail');
-            echo '<div class="swiper-slide"><img src="' . esc_url($thumb_img) . '" alt="" loading="lazy"/></div>';
+            $thumb = wp_get_attachment_image($id, $thumb_size, false, array('alt' => '', 'loading' => 'lazy', 'decoding' => 'async'));
+            if ($thumb) {
+                echo '<div class="swiper-slide">' . $thumb . '</div>';
+            }
         }
         echo '</div></div>';
     }
@@ -209,16 +233,43 @@ function ns_custom_swiper_gallery()
     ?>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            if (typeof Swiper !== 'undefined') {
-                var thumbSwiper = new Swiper('.ns-thumb-swiper', { spaceBetween: 10, slidesPerView: 4, freeMode: true, watchSlidesProgress: true });
-                var mainSwiper = new Swiper('.ns-main-swiper', { spaceBetween: 10, effect: 'slide', pagination: { el: '.swiper-pagination', clickable: true }, thumbs: { swiper: thumbSwiper } });
-                jQuery(document).on('found_variation', 'form.variations_form', function (event, variation) {
-                    if (variation && variation.image && variation.image.full_src) {
-                        jQuery('.ns-main-swiper .swiper-slide:first-child img').attr('src', variation.image.full_src);
-                        mainSwiper.slideTo(0);
-                    }
-                });
+            if (typeof Swiper === 'undefined') return;
+            var thumbEl = document.querySelector('.ns-thumb-swiper');
+            var thumbSwiper = thumbEl ? new Swiper(thumbEl, {
+                spaceBetween: 8, slidesPerView: 5.3, freeMode: true, watchSlidesProgress: true,
+                breakpoints: { 768: { slidesPerView: 4, spaceBetween: 10 } }
+            }) : null;
+            var mainOpts = { spaceBetween: 10, effect: 'slide' };
+            if (document.querySelector('.ns-main-swiper .swiper-pagination')) mainOpts.pagination = { el: '.ns-main-swiper .swiper-pagination', clickable: true };
+            if (thumbSwiper) mainOpts.thumbs = { swiper: thumbSwiper };
+            var mainSwiper = new Swiper('.ns-main-swiper', mainOpts);
+
+            // تصویر تنوع انتخاب‌شده در اسلاید اول؛ با پاک کردن انتخاب، تصویر اصلی برمی‌گردد
+            var firstImg = document.querySelector('.ns-main-swiper .swiper-slide:first-child img');
+            var firstThumb = document.querySelector('.ns-thumb-swiper .swiper-slide:first-child img');
+            var saved = null;
+            function snap(el) {
+                return el ? { src: el.getAttribute('src'), srcset: el.getAttribute('srcset'), full: el.getAttribute('data-full') } : null;
             }
+            function put(el, o) {
+                if (!el || !o) return;
+                if (o.src) el.setAttribute('src', o.src);
+                o.srcset ? el.setAttribute('srcset', o.srcset) : el.removeAttribute('srcset');
+                if (o.full) el.setAttribute('data-full', o.full);
+            }
+            jQuery(document).on('found_variation', 'form.variations_form', function (event, variation) {
+                if (!variation || !variation.image || !variation.image.src || !firstImg) return;
+                if (!saved) saved = { main: snap(firstImg), thumb: snap(firstThumb) };
+                put(firstImg, { src: variation.image.src, srcset: variation.image.srcset, full: variation.image.full_src });
+                if (firstThumb && variation.image.gallery_thumbnail_src) put(firstThumb, { src: variation.image.gallery_thumbnail_src, srcset: '' });
+                mainSwiper.slideTo(0);
+            });
+            jQuery(document).on('reset_data', 'form.variations_form', function () {
+                if (!saved) return;
+                put(firstImg, saved.main);
+                put(firstThumb, saved.thumb);
+                saved = null;
+            });
         });
     </script>
     <?php
@@ -1357,46 +1408,13 @@ function ns_price_thousand_separator($separator)
 
 
 /* =========================================================
-   15. Single Product Qty +/− (CSS pseudo buttons)
+   15. Single Product — خرید
+   (تعداد +/−، نوار خرید موبایل، اقساط، تخفیف)
+   اسکریپت قدیمی «کلیک روی نیمهٔ راست/چپ» حذف شد؛
+   دکمه‌های + و − حالا واقعی‌اند و در single-product.js ساخته می‌شوند.
    ========================================================= */
 
-add_action('wp_footer', 'ns_single_product_qty_script', 101);
-function ns_single_product_qty_script()
-{
-    if (!function_exists('is_product') || !is_product()) {
-        return;
-    }
-    ?>
-    <script>
-        jQuery(function ($) {
-            $(document).on('click', 'body.single-product form.cart div.quantity', function (e) {
-                var $box = $(this);
-                var $input = $box.find('input.qty');
-                if (!$input.length || $(e.target).is('input')) return;
-
-                var rect = this.getBoundingClientRect();
-                var clickX = e.clientX - rect.left;
-                var isPlus = clickX > rect.width / 2; // راست = +
-
-                var val = parseFloat($input.val()) || 1;
-                var step = parseFloat($input.attr('step')) || 1;
-                var min = parseFloat($input.attr('min')) || 1;
-                var max = parseFloat($input.attr('max'));
-
-                if (isPlus) {
-                    val += step;
-                    if (!isNaN(max) && max > 0 && val > max) val = max;
-                } else {
-                    val -= step;
-                    if (val < min) val = min;
-                }
-
-                $input.val(val).trigger('change');
-            });
-        });
-    </script>
-    <?php
-}
+require_once get_template_directory() . '/inc/product-buy.php';
 
 require_once get_template_directory() . '/inc/product-page.php';
 
