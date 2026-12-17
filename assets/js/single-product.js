@@ -165,22 +165,20 @@ jQuery(function ($) {
   var cartQty = {};
   var pending = false;
 
+  var hasCtl = $root.find('#nsp-buy .nsp-cartctl').length && /^(simple|variable)$/.test($root.attr('data-product-type'));
+  if (hasCtl) $root.addClass('nsp-has-ctl');
+
   function syncBar() {
     var vid = curVid();
     var q = cartQty[vid] || 0;
-    var inCart = (!isVar || vid > 0) && q > 0;
-    if ($bar.length) {
-      $bar.find('.nsp-bar__add').prop('hidden', inCart);
-      $bar.find('.nsp-bar__qty').prop('hidden', !inCart);
-      if (inCart) {
-        $bar.find('.nsp-bar__val').text(q);
-        $bar.find('.nsp-bar__minus').toggleClass('is-trash', q <= 1).attr('aria-label', q <= 1 ? 'حذف از سبد خرید' : 'کاهش تعداد');
-      }
+    var inCart = hasCtl && (!isVar || vid > 0) && q > 0;
+    $root.toggleClass('nsp-in-cart', !!inCart);
+    $root.find('.nsp-cartctl').prop('hidden', !inCart);
+    $bar.find('.nsp-bar__add').prop('hidden', !!inCart);
+    if (inCart) {
+      $root.find('.nsp-val').text(q);
+      $root.find('.nsp-minus').toggleClass('is-trash', q <= 1).attr('aria-label', q <= 1 ? 'حذف از سبد خرید' : 'کاهش تعداد');
     }
-    // دسکتاپ: یادآوری «در سبد شماست»
-    var $in = $root.find('.nsp-incart');
-    $in.prop('hidden', !inCart);
-    if (inCart) $in.find('.nsp-incart__n').text('(' + q + ' عدد)');
   }
 
   function applyFragments(frags) {
@@ -203,7 +201,7 @@ jQuery(function ($) {
     var vid = curVid(), old = cartQty[vid] || 0;
     newQ = Math.max(0, newQ);
     pending = true;
-    $bar.addClass('is-busy');
+    $root.addClass('nsp-busy');
     cartQty[vid] = newQ; syncBar();
     var data = { product_id: pid, variation_id: vid, quantity: newQ };
     $form.find('select[name^="attribute_"]').each(function () { data[this.name] = $(this).val(); });
@@ -220,7 +218,7 @@ jQuery(function ($) {
       cartQty[vid] = old;
       flash('ارتباط با فروشگاه برقرار نشد. دوباره تلاش کنید.', true);
     }).always(function () {
-      pending = false; $bar.removeClass('is-busy'); syncBar();
+      pending = false; $root.removeClass('nsp-busy'); syncBar();
     });
   }
 
@@ -231,8 +229,8 @@ jQuery(function ($) {
     setTimeout(function () { $bar.removeClass('is-loading'); }, 15000);
     $form.trigger('submit'); // همان مسیر AJAX و پیام موفقیت قالب
   });
-  $bar.on('click', '.nsp-bar__plus', function () { setQty((cartQty[curVid()] || 0) + 1); });
-  $bar.on('click', '.nsp-bar__minus', function () { setQty((cartQty[curVid()] || 0) - 1); });
+  $root.on('click', '.nsp-plus', function () { setQty((cartQty[curVid()] || 0) + 1); });
+  $root.on('click', '.nsp-minus', function () { setQty((cartQty[curVid()] || 0) - 1); });
 
   $(document).ajaxComplete(function (e, xhr, opts) {
     if (opts && opts.url && opts.url.indexOf('ns_add_to_cart') > -1) $bar.removeClass('is-loading');
@@ -249,6 +247,62 @@ jQuery(function ($) {
   $form.on('found_variation reset_data hide_variation show_variation', function () { setTimeout(syncBar, 0); });
   syncBar();
   refreshState(false);
+
+  /* ---------- ابزارک‌های اقساطی افزونه‌ها: همه در یک جای مشخص ---------- */
+  var $slot = $root.find('.nsp-gateways');
+  function placeGateways() {
+    $form.add($form.find('.woocommerce-variation-add-to-cart, .single_variation_wrap')).children()
+      .not('.quantity, .single_add_to_cart_button, .single_variation_wrap, .single_variation, .woocommerce-variation-add-to-cart, .added_to_cart, table, input, select, textarea, script, style, br, a.reset_variations')
+      .filter(function () { return !$(this).is('[type="submit"], button:not([type])') && !$(this).find('input, select, textarea, [type="submit"]').length; })
+      .appendTo($slot);
+    // بعضی افزونه‌ها متن سفید روی زمینهٔ روشن چاپ می‌کنند؛ فقط همان‌ها تیره می‌شوند
+    function rgb(c) { return (c.match(/[\d.]+/g) || []).map(Number); }
+    function light(c) { return c[0] > 215 && c[1] > 215 && c[2] > 215; }
+    $slot.find('*').not('script, style, svg, svg *').each(function () {
+      var hasText = $(this).contents().filter(function () { return this.nodeType === 3 && $.trim(this.nodeValue); }).length;
+      if (!hasText || !light(rgb(getComputedStyle(this).color))) return;
+      for (var el = this; el && el !== $slot[0]; el = el.parentElement) {
+        var s = getComputedStyle(el), bg = rgb(s.backgroundColor);
+        if (s.backgroundImage !== 'none') return;
+        if (bg.length && bg[3] !== 0) { if (!light(bg)) return; break; }
+      }
+      this.style.setProperty('color', 'var(--text-color)', 'important');
+    });
+  }
+  placeGateways();
+  $(window).on('load', function () { placeGateways(); setTimeout(placeGateways, 1500); });
+
+  /* ---------- دیدگاه‌ها: اسلایدر کشیدنی ---------- */
+  (function () {
+    var $list = $root.find('#comments ol.commentlist');
+    if (!$list.length || typeof Swiper === 'undefined') return;
+    var $sw = $('<div class="swiper nsp-rvs">');
+    $list.before($sw).appendTo($sw).addClass('swiper-wrapper').children('li').addClass('swiper-slide');
+    function arrow(cls, label, d) {
+      return $('<button type="button">').addClass(cls).attr('aria-label', label)
+        .html('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="' + d + '" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    }
+    var $prev = arrow('nsp-rvs__btn', 'دیدگاه قبلی', 'M9 5l7 7-7 7');
+    var $next = arrow('nsp-rvs__btn', 'دیدگاه بعدی', 'M15 5l-7 7 7 7');
+    $('<div class="nsp-rvs__nav">').append($prev, $next).insertAfter($sw);
+    var swiper = new Swiper($sw[0], {
+      slidesPerView: 1.15, spaceBetween: 10, watchOverflow: true,
+      navigation: { prevEl: $prev[0], nextEl: $next[0] },
+      breakpoints: { 600: { slidesPerView: 2.2, spaceBetween: 12 }, 1025: { slidesPerView: 3.2, spaceBetween: 14 } }
+    });
+    // متن بلند: چهار خط + «ادامهٔ نظر»
+    $list.find('> li > .comment_container .description').each(function () {
+      if (this.scrollHeight <= this.clientHeight + 4) return;
+      var $d = $(this);
+      $('<button type="button" class="nsp-rvs__more">ادامهٔ نظر</button>').insertAfter($d).on('click', function () {
+        var open = $d.toggleClass('is-open').hasClass('is-open');
+        $(this).text(open ? 'بستن' : 'ادامهٔ نظر');
+        swiper.update();
+      });
+    });
+    var $target = /^#comment-\d+$/.test(location.hash) ? $(location.hash).closest('li.swiper-slide') : $();
+    if ($target.length) swiper.slideTo($target.index(), 0);
+  })();
 
   /* ---------- نمای بزرگ تصویر ---------- */
   var lb = $root.find('.nsp-lb')[0];

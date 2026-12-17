@@ -34,6 +34,15 @@ if ($product->is_type('simple') && $product->managing_stock()) {
 
 $icon_x = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 ?>
+<?php
+// کنترل «در سبد خرید»: شمارنده + لینک سبد (مشترک دسکتاپ و نوار موبایل)
+$svg = function ($d, $class = '') { return '<svg class="' . $class . '" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="' . $d . '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
+$cart_ctl = '<div class="nsp-cartctl" hidden><div class="nsp-stepper" role="group" aria-label="تعداد در سبد خرید">'
+    . '<button type="button" class="nsp-plus" aria-label="افزایش تعداد">' . $svg('M12 5v14M5 12h14') . '</button>'
+    . '<output class="nsp-val" aria-live="polite">1</output>'
+    . '<button type="button" class="nsp-minus" aria-label="کاهش تعداد">' . $svg('M5 12h14', 'nsp-ico-minus') . $svg('M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', 'nsp-ico-trash') . '</button>'
+    . '</div><a class="nsp-cartlink" href="' . esc_url(wc_get_cart_url()) . '"><b>در سبد خرید شماست</b><small>مشاهده سبد خرید ‹</small></a></div>';
+?>
 <div id="product-<?php the_ID(); ?>" <?php wc_product_class('nsp', $product); ?> data-product-id="<?php echo esc_attr($pid); ?>" data-product-type="<?php echo esc_attr($product->get_type()); ?>">
   <?php
   // مسیر راهنما: یک خط، اسکرول افقی (در موبایل طولانی نمی‌شود و ظاهر را به‌هم نمی‌زند)
@@ -69,7 +78,7 @@ $icon_x = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidd
       <h1><?php the_title(); ?></h1>
       <div class="nsp-meta-row">
         <?php if ($product->get_rating_count()) : ?>
-          <a class="nsp-rating" href="#nsp-reviews"><span class="nsp-rating__star" aria-hidden="true">★</span> <?php echo esc_html(number_format_i18n($product->get_average_rating(), 1)); ?>
+          <a class="nsp-rating" href="#nsp-reviews"><span class="nsp-rating__star" aria-hidden="true">★</span> <?php echo esc_html(number_format((float) $product->get_average_rating(), 1, '.', '')); ?>
             <small><?php echo esc_html(number_format_i18n($review_count)); ?> دیدگاه</small></a>
         <?php endif; ?>
         <?php woocommerce_template_single_meta(); // کد محصول ?>
@@ -88,9 +97,6 @@ $icon_x = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidd
     </div>
 
     <aside class="nsp-buy" id="nsp-buy">
-      <ul class="nsp-trust">
-        <li>ضمانت اصالت و سلامت کالا</li>
-      </ul>
       <div class="nsp-price">
         <div class="nsp-price__row">
           <span class="nsp-off" <?php echo $discount > 0 ? '' : 'hidden'; ?>><?php echo $discount > 0 ? esc_html($discount . '٪') : ''; ?></span>
@@ -101,13 +107,11 @@ $icon_x = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidd
         <p class="nsp-low">فقط <?php echo esc_html(number_format_i18n($low_stock)); ?> عدد در انبار باقی مانده</p>
       <?php endif; ?>
       <?php woocommerce_template_single_add_to_cart(); ?>
-      <div class="nsp-incart" hidden>
-        <span><b>در سبد خرید شماست</b> <span class="nsp-incart__n"></span></span>
-        <a href="<?php echo esc_url(wc_get_cart_url()); ?>">مشاهده سبد خرید</a>
-      </div>
-      <?php if ($purchasable && function_exists('ns_render_installments')) { ns_render_installments($product); } ?>
-      <?php do_action('woocommerce_single_product_summary'); // افزونه‌ها و Schema محصول ?>
+      <?php echo $cart_ctl; // phpcs:ignore ?>
+      <?php // ابزارک‌های اقساطی افزونه‌ها اینجا قرار می‌گیرند ?>
+      <div class="nsp-gateways"><?php do_action('woocommerce_single_product_summary'); // افزونه‌ها و Schema محصول ?></div>
       <ul class="nsp-trust">
+        <li>ضمانت اصالت و سلامت کالا</li>
         <li>ارسال با پست پیشتاز به سراسر ایران، معمولاً ۲ تا ۴ روز کاری</li>
         <li>تعویض یا بازگشت کالای دارای ایراد تا ۱۴ روز</li>
       </ul>
@@ -159,7 +163,7 @@ $icon_x = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidd
       <div class="nsp-rv">
         <aside class="nsp-rv__sum">
           <?php if ($total) : ?>
-            <div class="nsp-rv__avg"><b><?php echo esc_html(number_format_i18n($avg, 1)); ?></b><small>از ۵</small></div>
+            <div class="nsp-rv__avg"><b><?php echo esc_html(number_format($avg, 1, '.', '')); ?></b><small>از ۵</small></div>
             <span class="nsp-stars" style="--p:<?php echo (int) $star_pct; ?>%" aria-hidden="true">★★★★★</span>
             <p class="nsp-rv__count"><?php echo esc_html(number_format_i18n($total)); ?> امتیاز</p>
             <ul class="nsp-rv__bars">
@@ -187,19 +191,7 @@ $icon_x = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidd
     <div class="nsp-bar" id="nsp-bar">
       <div class="nsp-bar__act">
         <button type="button" class="nsp-btn nsp-btn--primary nsp-bar__add">افزودن به سبد خرید</button>
-        <div class="nsp-bar__qty" hidden>
-          <div class="nsp-stepper" role="group" aria-label="تعداد در سبد خرید">
-            <button type="button" class="nsp-bar__plus" aria-label="افزایش تعداد">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-            </button>
-            <output class="nsp-bar__val" aria-live="polite">1</output>
-            <button type="button" class="nsp-bar__minus" aria-label="کاهش تعداد">
-              <svg class="nsp-ico-minus" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-              <svg class="nsp-ico-trash" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-          </div>
-          <a class="nsp-bar__cart" href="<?php echo esc_url(wc_get_cart_url()); ?>"><b>در سبد خرید شماست</b><small>مشاهده سبد خرید</small></a>
-        </div>
+        <?php echo $cart_ctl; // phpcs:ignore ?>
       </div>
       <div class="nsp-bar__price"><div class="nsp-bar__amount"><?php echo $product->get_price_html(); ?></div></div>
     </div>

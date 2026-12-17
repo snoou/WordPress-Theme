@@ -1,0 +1,291 @@
+/* =========================================================
+   COMPONENT — PRODUCT CARD (shared between sliders)
+   ========================================================= */
+
+.ns-product-card {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    position: relative;
+}
+
+/* --- Image box --- */
+.ns-img-box {
+    width: 100%;
+    position: relative;
+    aspect-ratio: 4 / 5;
+    background: var(--soft-lilac-bg);
+    border-radius: 20px;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+    border: 1px solid #f0edf2;
+    z-index: 2;
+}
+
+.ns-img-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.ns-img {
+    width: 100%;
+    height: 100%;
+    padding: 10px;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.ns-product-card:hover .ns-img-box {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 35px rgba(126, 82, 160, 0.12);
+}
+
+.ns-product-card:hover .ns-img {
+    transform: scale(1.04);
+}
+
+/* --- Discount badge --- */
+.ns-discount-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    min-width: 55px;
+    height: 55px;
+    padding: 6px;
+    border-radius: 17px 17px 17px 5px;
+    background: var(--primary-color);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 18px rgba(126, 82, 160, 0.25);
+    transform: rotate(3deg);
+    z-index: 3;
+}
+
+.ns-discount-badge strong {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.ns-discount-badge span {
+    margin-top: 4px;
+    font-size: 9px;
+    opacity: 0.9;
+}
+
+/* --- Meta --- */
+.ns-prod-meta {
+    padding: 16px 4px 0;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.ns-prod-title {
+    margin: 0 0 8px;
+    font-size: 14px;
+    line-height: 1.6;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.ns-prod-title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.ns-prod-title a:hover {
+    color: var(--primary-color);
+}
+
+/* --- Price --- */
+.ns-price-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    margin-bottom: 12px;
+}
+
+.ns-price-regular {
+    position: relative;
+    color: #aaa1aa;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.ns-price-regular::after {
+    content: "";
+    position: absolute;
+    left: -7px;
+    right: -7px;
+    top: 50%;
+    height: 3px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, transparent 0%, var(--secondary-color) 10%, var(--primary-color) 50%, var(--secondary-color) 90%, transparent 100%);
+    transform: translateY(-50%) rotate(-4deg);
+    opacity: 0.75;
+}
+
+.ns-price-sale {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 105px;
+    min-height: 28px;
+    z-index: 1;
+}
+
+.ns-price-sale b {
+    position: relative;
+    z-index: 2;
+    color: var(--primary-dark);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.ns-price-brush {
+    position: absolute;
+    z-index: 1;
+    left: -14px;
+    right: -14px;
+    bottom: 1px;
+    height: 18px;
+    background: var(--secondary-color);
+    opacity: 0.45;
+    transform: rotate(-2deg) skewX(-12deg);
+    border-radius: 5px 13px 4px 10px;
+    clip-path: polygon(1% 36%, 8% 20%, 20% 29%, 32% 16%, 47% 27%, 60% 13%, 73% 25%, 86% 17%, 99% 31%, 96% 75%, 82% 67%, 69% 79%, 54% 66%, 40% 80%, 26% 68%, 13% 77%, 3% 65%);
+}
+
+/* --- Add to cart button --- */
+.ns-add-to-cart {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+    background: var(--primary-color);
+    color: #fff;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: auto;
+    transition: all 0.25s ease;
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+.ns-add-to-cart span {
+    line-height: 1;
+    padding-top: 2px;
+}
+
+.ns-product-card:hover .ns-add-to-cart {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.ns-add-to-cart:hover {
+    background: var(--primary-dark);
+    color: #fff;
+    box-shadow: 0 8px 18px var(--glow-color);
+}
+
+/* =========================================================
+   PRODUCT CARD — RESPONSIVE
+   ========================================================= */
+@media (max-width: 767px) {
+    .ns-img-box {
+        border-radius: 16px;
+    }
+
+    .ns-discount-badge {
+        top: 8px;
+        right: 8px;
+        min-width: 40px;
+        height: 40px;
+        border-radius: 12px 12px 12px 4px;
+    }
+
+    .ns-discount-badge strong {
+        font-size: 13px;
+    }
+
+    .ns-discount-badge span {
+        font-size: 8px;
+    }
+
+    .ns-prod-meta {
+        padding-top: 10px;
+    }
+
+    .ns-prod-title {
+        font-size: 12px;
+    }
+
+    .ns-price-regular {
+        font-size: 10px;
+    }
+
+    .ns-price-sale b {
+        font-size: 15px;
+    }
+
+    .ns-price-brush {
+        height: 16px;
+        bottom: 1px;
+    }
+
+    .ns-add-to-cart {
+        opacity: 1;
+        transform: translateY(0);
+        min-height: 40px;
+        font-size: 11px;
+        border-radius: 10px;
+        margin-top: 12px;
+    }
+}
+
+@media (max-width: 380px) {
+    .ns-discount-badge {
+        min-width: 36px;
+        height: 36px;
+    }
+
+    .ns-discount-badge strong {
+        font-size: 11px;
+    }
+
+    .ns-price-sale b {
+        font-size: 13px;
+    }
+
+    .ns-add-to-cart {
+        font-size: 10px;
+        min-height: 36px;
+        gap: 5px;
+    }
+
+    .ns-add-to-cart svg {
+        width: 15px;
+        height: 15px;
+    }
+}
