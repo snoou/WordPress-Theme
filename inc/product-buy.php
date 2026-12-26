@@ -44,6 +44,42 @@ function ns_product_discount_percent($product)
 }
 
 
+/**
+ * قیمت‌های کارت محصول. برای محصول متغیر، ارزان‌ترین تنوعِ تخفیف‌دار نمایش داده می‌شود
+ * و درصد تخفیف از همان تنوع حساب می‌شود.
+ */
+function ns_card_prices($product)
+{
+    $out = array('regular' => 0.0, 'sale' => 0.0, 'percent' => 0, 'from' => false);
+    if (!$product instanceof WC_Product || !$product->is_on_sale()) {
+        return $out;
+    }
+    $pairs = array();
+    if ($product->is_type('variable')) {
+        $prices = $product->get_variation_prices(true);
+        foreach ($prices['regular_price'] as $vid => $regular) {
+            $pairs[] = array((float) $regular, isset($prices['price'][$vid]) ? (float) $prices['price'][$vid] : 0.0);
+        }
+        $finals = array_unique(array_map('floatval', $prices['price']));
+        $out['from'] = count($finals) > 1;
+    } elseif ('' !== $product->get_regular_price()) {
+        $pairs[] = array(
+            (float) wc_get_price_to_display($product, array('price' => $product->get_regular_price())),
+            (float) wc_get_price_to_display($product),
+        );
+    }
+    foreach ($pairs as $pair) {
+        list($regular, $sale) = $pair;
+        if ($sale > 0 && $sale < $regular && (!$out['sale'] || $sale < $out['sale'])) {
+            $out['regular'] = $regular;
+            $out['sale']    = $sale;
+            $out['percent'] = max(1, (int) round((1 - $sale / $regular) * 100));
+        }
+    }
+    return $out;
+}
+
+
 /* =========================================================
    2. درگاه‌های اقساطی
    ========================================================= */

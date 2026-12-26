@@ -4,15 +4,8 @@ if ( empty($product) || !$product->is_visible() ) {
     return;
 }
 
-// محاسبه درصد تخفیف
-$discount_percent = 0;
-if ($product->is_on_sale()) {
-    $regular_price = (float) $product->get_regular_price();
-    $sale_price    = (float) $product->get_sale_price();
-    if ( $regular_price > 0 && $sale_price > 0 && $regular_price > $sale_price ) {
-        $discount_percent = round( (($regular_price - $sale_price) / $regular_price) * 100 );
-    }
-}
+$prices           = ns_card_prices( $product );
+$discount_percent = $prices['percent'];
 ?>
 
 <article class="ns-product-card">
@@ -43,12 +36,12 @@ if ($product->is_on_sale()) {
             <a href="<?php echo esc_url($product->get_permalink()); ?>"><?php echo esc_html($product->get_name()); ?></a>
         </h3>
 
-        <?php if ($product->is_on_sale() && '' !== $product->get_regular_price()) : ?>
+        <?php if ( $discount_percent > 0 ) : ?>
             <div class="ns-price-box">
-                <span class="ns-price-regular"><?php echo wp_kses_post( wc_price($product->get_regular_price()) ); ?></span>
+                <del class="ns-price-regular"><?php echo wp_kses_post( wc_price( $prices['regular'] ) ); ?></del>
                 <span class="ns-price-sale">
                     <i class="ns-price-brush"></i>
-                    <b><?php echo wp_kses_post( wc_price($product->get_sale_price()) ); ?></b>
+                    <b><?php if ( $prices['from'] ) echo '<small>از </small>'; echo wp_kses_post( wc_price( $prices['sale'] ) ); ?></b>
                 </span>
             </div>
         <?php else : ?>

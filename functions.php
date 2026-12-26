@@ -966,6 +966,7 @@ function ns_ajax_cart_and_toast_ui()
         #ns-cart-toast .ns-toast-message {
             display: block;
             color: #756879;
+            white-space: pre-line;
             font-size: 12px;
             overflow-wrap: anywhere;
         }
@@ -1073,30 +1074,38 @@ function ns_ajax_cart_and_toast_ui()
             var toastTimer = null;
             var toastDuration = 4000;
 
-            function showNsToast(message, isError) {
+            var toastQueue = [];
+
+            function hideNsToast() {
+                clearTimeout(toastTimer);
+                $toast.removeClass('ns-toast-visible');
+                var next = toastQueue.shift();
+                if (next) setTimeout(function () { showNsToast.apply(null, next); }, 280);
+            }
+
+            function showNsToast(message, isError, title, link) {
                 if (!$toast.length) return;
                 clearTimeout(toastTimer);
                 $toast.removeClass('ns-toast-error ns-toast-visible');
-                $toast.find('.ns-toast-title').text(isError ? 'افزودن به سبد خرید انجام نشد' : 'به سبد خرید اضافه شد');
+                $toast.find('.ns-toast-title').text(title || (isError ? 'افزودن به سبد خرید انجام نشد' : 'به سبد خرید اضافه شد'));
                 $toast.find('.ns-toast-message').text(message || (isError ? 'لطفاً دوباره تلاش کنید.' : 'محصول با موفقیت به سبد خرید اضافه شد.'));
                 $toast.find('.ns-toast-icon').html(isError
                     ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M10.3 3.9 2.8 17.1A2 2 0 0 0 4.5 20h15a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
                     : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
                 $toast.toggleClass('ns-toast-error', !!isError);
-                $toast.find('.ns-toast-cart-link').toggle(!isError);
+                var $link = $toast.find('.ns-toast-cart-link');
+                if (link) $link.attr('href', link.href).text(link.text).show();
+                else $link.attr('href', <?php echo wp_json_encode($cart_url); ?>).text('مشاهده سبد').toggle(!isError && !title);
                 $toast.find('.ns-toast-progress').css('animation', 'none');
                 $toast[0].offsetHeight;
                 $toast.find('.ns-toast-progress').css('animation', '');
                 $toast.addClass('ns-toast-visible');
-                toastTimer = setTimeout(function () {
-                    $toast.removeClass('ns-toast-visible');
-                }, toastDuration);
+                // خطاها تا وقتی مشتری ببندد می‌مانند
+                $toast.find('.ns-toast-progress').toggle(!isError);
+                if (!isError) toastTimer = setTimeout(hideNsToast, toastDuration);
             }
 
-            $toast.on('click', '.ns-toast-close', function () {
-                clearTimeout(toastTimer);
-                $toast.removeClass('ns-toast-visible');
-            });
+            $toast.on('click', '.ns-toast-close', hideNsToast);
 
             document.addEventListener('click', function (event) {
                 if (!document.body.classList.contains('home') && !document.body.classList.contains('front-page')) return;
@@ -1160,32 +1169,42 @@ function ns_ajax_cart_and_toast_ui()
                 });
             }, true);
 
+            // همه اعلان‌های ووکامرس (موفق، خطا، اطلاع) به اعلان اختصاصی تبدیل می‌شوند
+            var noticeSelectors = '.woocommerce-message, .woocommerce-error, .woocommerce-info, .wc-block-components-notice-banner';
+
             function nsCaptureWooNotices(root) {
-                var $root = root ? $(root) : $(document);
-                // Errors and info notices stay on the page so the customer can read and act on them
-                if ($('body').is('.woocommerce-checkout, .woocommerce-account')) return;
-                var selectors = '.woocommerce-message';
-                var $notices = $root.find(selectors);
-                if ($root.is && $root.is(selectors)) {
-                    $notices = $notices.add($root);
-                }
-                $notices.each(function () {
+                var $root = $(root);
+                $root.find(noticeSelectors).add($root.filter(noticeSelectors)).each(function () {
                     var $notice = $(this);
-                    if ($notice.data('nsToastProcessed') || $notice.find('.restore-item').length) return;
+                    // پیام‌های داخل روش پرداخت، صفحه تشکر و فرم ورود دست‌نخورده می‌مانند
+                    if ($notice.data('nsToastProcessed') || $notice.closest('#payment').length || $notice.hasClass('woocommerce-notice') || $notice.find('form, .showlogin, .showcoupon').length) return;
+                    var isError = $notice.is('.woocommerce-error, .is-error');
+                    var isInfo = !isError && $notice.is('.woocommerce-info, .is-info');
+                    // متن‌های «خالی است» بخشی از صفحه‌اند، نه اعلان
+                    if (isInfo && !$notice.closest('.woocommerce-notices-wrapper, .woocommerce-NoticeGroup').length) return;
                     $notice.data('nsToastProcessed', true);
+
+                    var $link = $notice.find('a.restore-item, a.button, a').first();
+                    var link = $link.length ? { href: $link.attr('href'), text: $.trim($link.text()) } : null;
                     var $copy = $notice.clone();
-                    $copy.find('a, button, script, style').remove();
-                    var message = $.trim($copy.text().replace(/\s+/g, ' '));
-                    if (!message) return;
+                    $copy.find('a, button, script, style, svg').remove();
+                    var $items = $copy.is('ul') ? $copy.children('li') : $copy.find('li');
+                    var message = ($items.length ? $items.toArray() : $copy.toArray()).map(function (el) {
+                        return $.trim($(el).text().replace(/\s+/g, ' '));
+                    }).filter(Boolean).join('\n');
                     $notice.remove();
-                    showNsToast(message, false);
+                    if (!message) return;
+
+                    var args = [message, isError, isError ? 'لطفاً بررسی کنید' : (isInfo ? 'توجه' : 'انجام شد'), link];
+                    if ($toast.hasClass('ns-toast-visible')) toastQueue.push(args);
+                    else showNsToast.apply(null, args);
                 });
             }
 
             $(document.body).on('added_to_cart', function (event, fragments, cartHash, $button) {
                 var productName = '';
                 if ($button && $button.length) {
-                    productName = $.trim($button.closest('.product').find('.woocommerce-loop-product__title, .product_title').first().text());
+                    productName = $.trim($button.closest('.ns-product-card, .product').find('.ns-prod-title, .woocommerce-loop-product__title, .product_title').first().text());
                 }
                 showNsToast(productName ? '«' + productName + '» به سبد خرید اضافه شد.' : 'محصول با موفقیت به سبد خرید اضافه شد.', false);
             });
@@ -1427,3 +1446,15 @@ add_action('init', function () {
         20
     );
 });
+/* =========================================================
+   بدون کد تخفیف در تسویه‌حساب + استایل‌های تکمیلی + صفحات جدید
+   ========================================================= */
+add_action('init', function () {
+    remove_action('woocommerce_before_checkout_form', 'woocommerce_checkout_coupon_form', 10);
+});
+
+add_action('wp_enqueue_scripts', function () {
+    ns_enqueue_style_file('ns-fixes', '/assets/css/nasim-fixes.css', array('nasim-style'));
+}, 20);
+
+require_once get_template_directory() . '/inc/ns-pages.php';

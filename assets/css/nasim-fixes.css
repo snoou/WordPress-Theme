@@ -1,0 +1,26 @@
+/* قیمت کارت محصول */
+.ns-product-card del.ns-price-regular { text-decoration: none; display: inline-block; }
+.ns-product-card .ns-price-sale small { font-size: 11px; font-weight: 500; }
+.ns-product-card .ns-discount-badge { z-index: 3; pointer-events: none; }
+
+/* جلوگیری از چشمک زدن اعلان پیش‌فرض قبل از تبدیل */
+.woocommerce-notices-wrapper .woocommerce-message,
+.woocommerce-notices-wrapper .woocommerce-error { display: none !important; }
+
+/* ویژگی‌ها در موبایل: هر ویژگی یک سطر کامل و خوانا */
+@media (max-width: 767px) {
+    .nsp ul.nsp-features { display: block; overflow: visible; padding: 0; }
+    .nsp .nsp-features li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 12px; margin-bottom: 6px; }
+    .nsp .nsp-features span { flex: 0 0 auto; font-size: 13px; }
+    .nsp .nsp-features b { min-width: 0; font-size: 14px; text-align: left; line-height: 1.9; overflow-wrap: anywhere; }
+
+    .nsp table.shop_attributes, .nsp table.shop_attributes tbody, .nsp table.shop_attributes tr { display: block; width: 100%; }
+    .nsp table.shop_attributes tr { padding: 10px 0; border-bottom: 1px solid var(--border-light); }
+    .nsp table.shop_attributes th, .nsp table.shop_attributes td { display: block; width: 100%; padding: 0; border: 0; background: none !important; font-style: normal; text-align: right; }
+    .nsp table.shop_attributes th { font-size: 12px; font-weight: 500; }
+    .nsp table.shop_attributes td { font-size: 14px; line-height: 2; }
+}
+
+/* سوالات متداول */
+.ns-faq { border-bottom: 1px solid var(--border-light); padding: 12px 0; }
+.ns-faq summary { cursor: pointer; font-weight: 700; }
