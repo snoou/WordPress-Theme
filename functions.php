@@ -1457,4 +1457,3 @@ add_action('wp_enqueue_scripts', function () {
     ns_enqueue_style_file('ns-fixes', '/assets/css/nasim-fixes.css', array('nasim-style'));
 }, 20);
 
-require_once get_template_directory() . '/inc/ns-pages.php';

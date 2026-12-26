@@ -1,11 +1,6 @@
 <footer class="ns-footer">
 
-    <!-- تزئینات گل یاس (عکس‌های بدون پس‌زمینه خود را جایگزین کنید) -->
-    <?php if (file_exists(get_template_directory() . '/assets/images/yas-flower-right.png')) : ?><img src="<?php echo get_template_directory_uri(); ?>/assets/images/yas-flower-right.png" alt=""
-        class="footer-floral footer-floral-top-right" loading="lazy"><?php endif; ?>
-    <?php if (file_exists(get_template_directory() . '/assets/images/yas-flower-left.png')) : ?><img src="<?php echo get_template_directory_uri(); ?>/assets/images/yas-flower-left.png" alt=""
-        class="footer-floral footer-floral-bottom-left" loading="lazy"><?php endif; ?>
-
+  
     <div class="footer-container">
 
         <!-- ستون اول: درباره فروشگاه و شبکه‌های اجتماعی -->
@@ -49,8 +44,6 @@
                 <li><a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>">فروشگاه</a></li>
                 <li><a href="<?php echo esc_url(site_url('/blog/')); ?>">مجله استایل</a></li>
                 <li><a href="<?php echo esc_url(wc_get_page_permalink('myaccount')); ?>">حساب کاربری من</a></li>
-                <?php if (get_page_by_path('faq')) : ?><li><a href="<?php echo esc_url(site_url('/faq/')); ?>">سوالات متداول</a></li><?php endif; ?>
-                <?php if (get_page_by_path('terms')) : ?><li><a href="<?php echo esc_url(site_url('/terms/')); ?>">قوانین و مقررات</a></li><?php endif; ?>
             </ul>
         </div>
 
