@@ -50,7 +50,6 @@
                 <li><a href="<?php echo esc_url(site_url('/blog/')); ?>">مجله استایل</a></li>
                 <li><a href="<?php echo esc_url(wc_get_page_permalink('myaccount')); ?>">حساب کاربری من</a></li>
                 <?php if (get_page_by_path('faq')) : ?><li><a href="<?php echo esc_url(site_url('/faq/')); ?>">سوالات متداول</a></li><?php endif; ?>
-                <?php foreach (array('size-guide' => 'راهنمای سایز', 'shipping-returns' => 'ارسال و بازگشت کالا') as $slug => $label) : $pg = get_page_by_path($slug); if ($pg && 'publish' === $pg->post_status) : ?><li><a href="<?php echo esc_url(get_permalink($pg)); ?>"><?php echo esc_html($label); ?></a></li><?php endif; endforeach; ?>
                 <?php if (get_page_by_path('terms')) : ?><li><a href="<?php echo esc_url(site_url('/terms/')); ?>">قوانین و مقررات</a></li><?php endif; ?>
             </ul>
         </div>
