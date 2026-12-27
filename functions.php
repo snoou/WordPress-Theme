@@ -1482,3 +1482,179 @@ add_action('wp_enqueue_scripts', function () {
 
 
 
+add_action('admin_menu', function () {
+    add_submenu_page(
+        'woocommerce',
+        'ارزش موجودی انبار',
+        'ارزش موجودی انبار',
+        'manage_woocommerce',
+        'nasim-inventory-value',
+        'nasim_inventory_value_page'
+    );
+});
+
+function nasim_inventory_value_page() {
+
+    if (!current_user_can('manage_woocommerce')) {
+        return;
+    }
+
+    $products = wc_get_products([
+        'status' => 'publish',
+        'limit'  => -1,
+        'return' => 'objects',
+    ]);
+
+    $total_value = 0;
+    $total_units = 0;
+    $total_items = 0;
+    $unknown_stock = 0;
+    $rows = [];
+
+    foreach ($products as $product) {
+
+        $items = [];
+
+        // محصولات متغیر: بررسی تک تک رنگ‌ها و سایزها
+        if ($product->is_type('variable')) {
+
+            foreach ($product->get_children() as $variation_id) {
+                $variation = wc_get_product($variation_id);
+
+                if ($variation) {
+                    $items[] = $variation;
+                }
+            }
+
+        } elseif ($product->is_type('simple')) {
+
+            $items[] = $product;
+        }
+
+        foreach ($items as $item) {
+
+            if (!$item->is_in_stock()) {
+                continue;
+            }
+
+            $price = (float) $item->get_price();
+
+            // تشخیص محصولی که موجودی آن مدیریت می‌شود
+            $stock_owner_id = $item->get_stock_managed_by_id();
+            $stock_owner = wc_get_product($stock_owner_id);
+
+            $managed = $stock_owner && $stock_owner->managing_stock();
+
+            if (!$managed) {
+                $unknown_stock++;
+                continue;
+            }
+
+            $quantity = (int) $stock_owner->get_stock_quantity();
+
+            if ($quantity <= 0) {
+                continue;
+            }
+
+            $value = $quantity * $price;
+
+            $total_value += $value;
+            $total_units += $quantity;
+            $total_items++;
+
+            $attributes = [];
+
+            if ($item->is_type('variation')) {
+                foreach ($item->get_variation_attributes() as $key => $val) {
+                    $attributes[] = wc_attribute_label(
+                        str_replace('attribute_', '', $key)
+                    ) . ': ' . $val;
+                }
+            }
+
+            $rows[] = [
+                'name'     => $product->get_name(),
+                'variation'=> implode(' | ', $attributes),
+                'quantity' => $quantity,
+                'price'    => $price,
+                'value'    => $value,
+            ];
+        }
+    }
+
+    ?>
+
+    <div class="wrap">
+        <h1>گزارش ارزش موجودی انبار نسیم استایل</h1>
+
+        <div style="display:flex;gap:15px;flex-wrap:wrap;margin:25px 0">
+
+            <div style="background:#fff;padding:25px;border:1px solid #ddd;border-radius:10px;min-width:200px">
+                <h3>ارزش کل موجودی</h3>
+                <h2 style="color:#7E52A0">
+                    <?php echo wp_kses_post(wc_price($total_value)); ?>
+                </h2>
+            </div>
+
+            <div style="background:#fff;padding:25px;border:1px solid #ddd;border-radius:10px;min-width:200px">
+                <h3>تعداد کل واحدهای موجود</h3>
+                <h2><?php echo esc_html(number_format_i18n($total_units)); ?></h2>
+            </div>
+
+            <div style="background:#fff;padding:25px;border:1px solid #ddd;border-radius:10px;min-width:200px">
+                <h3>تعداد انواع محصول و متغیر</h3>
+                <h2><?php echo esc_html(number_format_i18n($total_items)); ?></h2>
+            </div>
+
+        </div>
+
+        <?php if ($unknown_stock > 0): ?>
+            <div class="notice notice-warning">
+                <p>
+                    <?php echo esc_html($unknown_stock); ?>
+                    مورد موجودی نامشخص دارند و در محاسبه ارزش انبار لحاظ نشده‌اند.
+                </p>
+            </div>
+        <?php endif; ?>
+
+        <h2>جزئیات موجودی محصولات</h2>
+
+        <table class="widefat striped">
+            <thead>
+                <tr>
+                    <th>نام محصول</th>
+                    <th>رنگ / سایز / متغیر</th>
+                    <th>تعداد موجودی</th>
+                    <th>قیمت فروش واحد</th>
+                    <th>ارزش کل</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <?php foreach ($rows as $row): ?>
+                    <tr>
+                        <td><?php echo esc_html($row['name']); ?></td>
+                        <td><?php echo esc_html($row['variation'] ?: 'محصول ساده'); ?></td>
+                        <td><?php echo esc_html($row['quantity']); ?></td>
+                        <td><?php echo wp_kses_post(wc_price($row['price'])); ?></td>
+                        <td>
+                            <strong>
+                                <?php echo wp_kses_post(wc_price($row['value'])); ?>
+                            </strong>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+
+            <tfoot>
+                <tr>
+                    <th colspan="4">جمع کل ارزش موجودی</th>
+                    <th><?php echo wp_kses_post(wc_price($total_value)); ?></th>
+                </tr>
+            </tfoot>
+        </table>
+
+    </div>
+
+    <?php
+}
