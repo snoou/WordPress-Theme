@@ -21,3 +21,8 @@
     .nsp table.shop_attributes td { font-size: 14px; line-height: 2; }
 }
 
+/* سوالات متداول */
+.ns-faq { border-bottom: 1px solid var(--border-light); padding: 12px 0; }
+.ns-faq summary { cursor: pointer; font-weight: 700; }
+
+.ns-btn { display: inline-block; padding: 12px 24px; border: 0; border-radius: 12px; background: #80618a; color: #fff; font: inherit; cursor: pointer; }

@@ -1457,3 +1457,8 @@ add_action('wp_enqueue_scripts', function () {
     ns_enqueue_style_file('ns-fixes', '/assets/css/nasim-fixes.css', array('nasim-style'));
 }, 20);
 
+if (file_exists(get_template_directory() . '/inc/ns-fun.php')) require_once get_template_directory() . '/inc/ns-fun.php';
+if (file_exists(get_template_directory() . '/inc/ns-extra.php')) require_once get_template_directory() . '/inc/ns-extra.php';
+add_action('wp_enqueue_scripts', function () {
+    ns_enqueue_style_file('ns-extra', '/assets/css/ns-extra.css', array('nasim-style'));
+}, 21);

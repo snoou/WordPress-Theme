@@ -1,0 +1,16 @@
+.ns-comments { margin-top: 32px; }
+.ns-comments ol, .ns-comments .children { list-style: none; margin: 0; padding: 0; }
+.ns-comments .children { padding-right: 16px; border-right: 2px solid #eaddec; }
+.ns-comments .comment-body { background: #fffaff; border: 1px solid #eaddec; border-radius: 16px; padding: 14px; margin-bottom: 10px; overflow-wrap: anywhere; }
+.ns-comments .avatar { border-radius: 50%; margin-left: 8px; vertical-align: middle; }
+.ns-comments .comment-metadata { font-size: 12px; }
+.ns-comments input:not([type=checkbox]):not([type=submit]), .ns-comments textarea { display: block; box-sizing: border-box; width: 100%; padding: 11px; border: 1px solid #eaddec; border-radius: 12px; font: inherit; font-size: 16px; }
+.ns-ship { padding: 12px; margin-bottom: 12px; border-radius: 12px; background: #f4ecf6; text-align: center; }
+.ns-ship progress { display: block; width: 100%; height: 8px; accent-color: #80618a; }
+/* دکمه علاقه‌مندی در سبد: سطر جدا و کوچک */
+.n-cart-item { flex-wrap: wrap; }
+.n-item-info { flex: 1 1 0; }
+.n-cart-item > [class*="wishlist"], .n-cart-item > [class*="wcwl"] { flex: 0 0 100%; }
+.n-cart-item [class*="wishlist"], .n-cart-item [class*="wcwl"] { position: static; margin: 4px 0 0; font-size: 12px; max-width: 100%; }
+.n-item-footer { flex-wrap: wrap; }
+.ns-snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9990; }
