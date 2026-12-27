@@ -1462,3 +1462,74 @@ if (file_exists(get_template_directory() . '/inc/ns-extra.php')) require_once ge
 add_action('wp_enqueue_scripts', function () {
     ns_enqueue_style_file('ns-extra', '/assets/css/ns-extra.css', array('nasim-style'));
 }, 21);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+add_action('admin_init', function () {
+
+    if (
+        !isset($_GET['restore_all_stock']) ||
+        $_GET['restore_all_stock'] !== 'yes' ||
+        !current_user_can('manage_woocommerce')
+    ) {
+        return;
+    }
+
+    $products = wc_get_products([
+        'limit'  => -1,
+        'status' => ['publish', 'private', 'draft'],
+        'return' => 'objects',
+    ]);
+
+    foreach ($products as $product) {
+
+        if ($product->is_type('variable')) {
+
+            $variation_ids = $product->get_children();
+
+            foreach ($variation_ids as $variation_id) {
+
+                $variation = wc_get_product($variation_id);
+
+                if (!$variation) {
+                    continue;
+                }
+
+                $variation->set_manage_stock(true);
+                $variation->set_stock_quantity(1);
+                $variation->set_stock_status('instock');
+                $variation->save();
+            }
+
+            $product->set_stock_status('instock');
+            $product->save();
+
+        } else {
+
+            $product->set_manage_stock(true);
+            $product->set_stock_quantity(1);
+            $product->set_stock_status('instock');
+            $product->save();
+
+        }
+    }
+
+    wp_die('تمام محصولات و متغیرها با موجودی ۱ به‌روزرسانی شدند.');
+});
