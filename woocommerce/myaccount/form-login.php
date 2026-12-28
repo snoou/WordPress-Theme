@@ -518,7 +518,29 @@ if ( $ns_otp_length < 4 || $ns_otp_length > 10 ) {
 
         });
 
-        function showOtpStep() {
+        var otpAbort;
+function readSms() {
+    // تکمیل خودکار کد از پیامک (اندروید). آیفون با autocomplete="one-time-code" پیشنهاد می‌دهد
+    if (!('OTPCredential' in window)) return;
+    if (otpAbort) otpAbort.abort();
+    otpAbort = new AbortController();
+    navigator.credentials.get({ otp: { transport: ['sms'] }, signal: otpAbort.signal })
+        .then(function (o) { if (o) $code.val(o.code).trigger('input'); })
+        .catch(function () {});
+}
+var sentCode = '';
+$code.on('input', function () {
+    var c = normalizeNum($code.val());
+    if (c.length === otpLength && c !== sentCode) { sentCode = c; setTimeout(function () { $verify.trigger('click'); }, 150); }
+});
+// شماره‌ای که در پاپ‌آپ عضویت وارد شده
+try {
+    var p = sessionStorage.getItem('nsPhone');
+    if (p) { sessionStorage.removeItem('nsPhone'); $phone.val(p).trigger('input'); setTimeout(function () { $send.trigger('click'); }, 300); }
+} catch (e) {}
+
+function showOtpStep() {
+    sentCode = '';
 
             $('#ns-otp-phone-show').text(currentPhone);
 
@@ -534,6 +556,7 @@ if ( $ns_otp_length < 4 || $ns_otp_length > 10 ) {
             startTimer(60);
 
             $code.focus();
+    readSms();
 
         }
 

@@ -181,7 +181,7 @@ add_action('wp_footer', function () {
     $uid = get_current_user_id(); $prize = ns_prize($uid);
     $page = get_page_by_path('play');
     if (!$page || 'publish' !== $page->post_status) return;
-    $popup = !is_page('play') && !is_cart() && !is_checkout() && !is_account_page() && !($uid && get_user_meta($uid, 'ns_spin_' . wp_date('Y-m-d'), true));
+    $popup = false && !is_page('play') && !is_cart() && !is_checkout() && !is_account_page() && !($uid && get_user_meta($uid, 'ns_spin_' . wp_date('Y-m-d'), true));
     ?>
     <?php if ($uid) : ?><a class="ns-hang" hidden href="<?php echo esc_url(wc_get_cart_url()); ?>"><span><b></b> تخفیف<small></small></span></a><?php endif; ?>
     <?php if ($popup) : ?>

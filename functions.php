@@ -1434,6 +1434,7 @@ function ns_price_thousand_separator($separator)
    ========================================================= */
 
 require_once get_template_directory() . '/inc/product-buy.php';
+require_once get_template_directory() . '/inc/ns-join.php';
 
 require_once get_template_directory() . '/inc/product-page.php';
 

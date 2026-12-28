@@ -175,6 +175,9 @@ jQuery(function ($) {
     $root.toggleClass('nsp-in-cart', !!inCart);
     $root.find('.nsp-cartctl').prop('hidden', !inCart);
     $bar.find('.nsp-bar__add').prop('hidden', !!inCart);
+    // شمارنده دقیقاً جای دکمه «افزودن به سبد خرید»
+    var $c = $root.find('#nsp-buy .nsp-cartctl'), $b = $root.find('#nsp-buy form.cart .single_add_to_cart_button').first();
+    if ($c.length && $b.length && $c.next()[0] !== $b[0]) $c.insertBefore($b);
     if (inCart) {
       $root.find('.nsp-val').text(q);
       $root.find('.nsp-minus').toggleClass('is-trash', q <= 1).attr('aria-label', q <= 1 ? 'حذف از سبد خرید' : 'کاهش تعداد');
@@ -252,7 +255,7 @@ jQuery(function ($) {
   var $slot = $root.find('.nsp-gateways');
   function placeGateways() {
     $form.add($form.find('.woocommerce-variation-add-to-cart, .single_variation_wrap')).children()
-      .not('.quantity, .single_add_to_cart_button, .single_variation_wrap, .single_variation, .woocommerce-variation-add-to-cart, .added_to_cart, table, input, select, textarea, script, style, br, a.reset_variations')
+      .not('.nsp-cartctl, .quantity, .single_add_to_cart_button, .single_variation_wrap, .single_variation, .woocommerce-variation-add-to-cart, .added_to_cart, table, input, select, textarea, script, style, br, a.reset_variations')
       .filter(function () { return !$(this).is('[type="submit"], button:not([type])') && !$(this).find('input, select, textarea, [type="submit"]').length; })
       .appendTo($slot);
     // بعضی افزونه‌ها متن سفید روی زمینهٔ روشن چاپ می‌کنند؛ فقط همان‌ها تیره می‌شوند

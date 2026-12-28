@@ -13,12 +13,16 @@ add_action('customize_register', function ($c) {
 
 function ns_ship_left($subtotal) { return (int) get_theme_mod('ns_free_ship', 0) - $subtotal; }
 
-add_action('woocommerce_before_cart_totals', function () {
+function ns_ship_bar() {
     $min = (int) get_theme_mod('ns_free_ship', 0);
-    if (!$min) return;
-    $left = ns_ship_left(WC()->cart->get_displayed_subtotal());
-    echo '<div class="ns-ship"><span>' . ($left > 0 ? 'فقط ' . wc_price($left) . ' تا ارسال رایگان' : 'ارسال سفارش شما رایگان شد') . '</span><progress max="' . $min . '" value="' . min($min, max(0, $min - $left)) . '"></progress></div>';
-});
+    if (!$min || !WC()->cart) return '';
+    $sum = (float) WC()->cart->get_displayed_subtotal(); $left = max(0, $min - $sum);
+    $pct = min(100, round($sum / $min * 100));
+    $text = !$left ? '<b>ارسال سفارش شما رایگان شد</b>' : ($sum ? 'فقط <b>' . wc_price($left) . '</b> تا ارسال رایگان' : 'ارسال رایگان برای خرید بالای <b>' . wc_price($min) . '</b>');
+    return '<div class="ns-ship' . ($left ? '' : ' is-done') . '"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6h-11v10h2m4 0h5V6M14 9h4l3 4v3h-2M7 18a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4z"/></svg></i><div><p>' . $text . '</p><span role="progressbar" aria-label="پیشرفت تا ارسال رایگان" aria-valuenow="' . $pct . '"><em style="width:' . $pct . '%"></em></span></div></div>';
+}
+add_action('woocommerce_before_cart_totals', function () { echo ns_ship_bar(); });
+add_filter('woocommerce_add_to_cart_fragments', function ($f) { if ($h = ns_ship_bar()) $f['div.ns-ship'] = $h; return $f; });
 
 /* وعده نوار را واقعی می‌کند: هزینه همه روش‌های ارسال صفر می‌شود */
 add_filter('woocommerce_package_rates', function ($rates) {
