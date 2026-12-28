@@ -57,6 +57,7 @@ $cart_ctl = '<div class="nsp-cartctl" hidden><div class="nsp-stepper" role="grou
   <div class="nsp-top">
     <div class="nsp-media">
       <?php if (function_exists('ns_ship_bar')) echo ns_ship_bar(); ?>
+      <div class="nsp-shot">
       <?php if ($discount > 0 || ($product->is_on_sale() && !$discount)) : ?>
         <div class="nsp-badges"><span class="nsp-badge"><?php echo $discount > 0 ? esc_html(($product->is_type('variable') ? 'تا ' : '') . $discount . '٪ تخفیف') : 'فروش ویژه'; ?></span></div>
       <?php endif; ?>
@@ -72,6 +73,7 @@ $cart_ctl = '<div class="nsp-cartctl" hidden><div class="nsp-stepper" role="grou
         <span class="nsp-copied" role="status" aria-live="polite"></span>
       </div>
       <?php ns_custom_swiper_gallery(); ?>
+      </div>
     </div>
 
     <div class="nsp-info">

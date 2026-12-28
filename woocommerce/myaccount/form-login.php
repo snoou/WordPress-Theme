@@ -15,7 +15,7 @@ if ( is_user_logged_in() ) {
 
 do_action( 'woocommerce_before_customer_login_form' );
 
-$ns_otp_length = absint( get_option( 'dig_otp_size', 6 ) );
+$ns_otp_length = 4; // طول کد پیامک
 
 if ( $ns_otp_length < 4 || $ns_otp_length > 10 ) {
     $ns_otp_length = 6;
@@ -240,7 +240,8 @@ if ( $ns_otp_length < 4 || $ns_otp_length > 10 ) {
                 id="ns-otp-code"
                 class="ns-otp-input is-code"
                 placeholder="<?php echo esc_attr( str_repeat( '-', $ns_otp_length ) ); ?>"
-                maxlength="<?php echo esc_attr( $ns_otp_length ); ?>"
+                name="one-time-code"
+                data-len="4"
                 inputmode="numeric"
                 autocomplete="one-time-code"
                 dir="ltr"
@@ -307,9 +308,9 @@ if ( $ns_otp_length < 4 || $ns_otp_length > 10 ) {
         var otpMode = '';
         var timerInt = null;
 
-        var otpLength = <?php echo absint(get_option('dig_otp_size', 6)); ?>;
+        var otpLength = <?php echo (int) $ns_otp_length; ?>;
 
-        $code.attr('maxlength', otpLength);
+        $code.attr('data-len', otpLength);
 
         $code.closest('.ns-otp-field')
             .find('label')
@@ -788,7 +789,7 @@ function showOtpStep() {
 
             var value = normalizeNum($(this).val());
 
-            var max = parseInt($(this).attr('maxlength'), 10);
+            var max = parseInt($(this).attr('data-len') || $(this).attr('maxlength'), 10);
 
             if (max) {
                 value = value.slice(0, max);

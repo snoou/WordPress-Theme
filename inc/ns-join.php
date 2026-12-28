@@ -1,59 +1,43 @@
 <?php
-/** پاپ‌آپ عضویت + استایل‌های جدید. کد تخفیف: سفارشی‌سازی > امکانات نسیم */
+/** پاپ‌آپ عضویت + استایل‌های جدید */
 defined('ABSPATH') || exit;
 
-add_action('customize_register', function ($c) {
-    $c->add_setting('ns_join_code', array('default' => '', 'sanitize_callback' => 'sanitize_text_field'));
-    $c->add_control('ns_join_code', array('section' => 'ns_extra', 'label' => 'کد تخفیف عضویت (اول در ووکامرس بسازید)'));
-}, 20);
 add_action('wp_enqueue_scripts', function () {
     ns_enqueue_style_file('ns-plus', '/assets/css/ns-plus.css', array('nasim-style'));
 }, 40);
 
 add_action('wp_footer', function () {
-    if (!function_exists('WC') || is_cart() || is_checkout()) return;
-    $code = get_theme_mod('ns_join_code', '');
-    if (is_user_logged_in()) {
-        if (!$code) return; ?>
-        <div class="nsj-toast" hidden>کد تخفیف عضویت شما <button type="button"><?php echo esc_html($code); ?></button><small>برای کپی لمس کنید</small></div>
-        <script>try { if (localStorage.getItem('nsJoin') === 'go') { var t = document.querySelector('.nsj-toast'); t.hidden = false; t.querySelector('button').onclick = function () { var b = this; navigator.clipboard.writeText(b.textContent).then(function () { localStorage.removeItem('nsJoin'); t.querySelector('small').textContent = 'کپی شد'; setTimeout(function () { t.hidden = true }, 1500) }) } } } catch (e) {}</script>
-        <?php return;
-    }
-    if (is_account_page()) return; ?>
+    if (!function_exists('WC') || is_cart() || is_checkout() || is_account_page() || is_page('play')) return;
+    $page = get_page_by_path('play');
+    if (!$page || 'publish' !== $page->post_status) return;
+    $uid = get_current_user_id();
+    if ($uid && get_user_meta($uid, 'ns_spin_' . wp_date('Y-m-d'), true)) return;
+    $end = (new DateTime('tomorrow', wp_timezone()))->getTimestamp(); ?>
     <dialog class="nsj" aria-labelledby="nsj-h">
-        <header>
-            <button type="button" class="nsj-x" aria-label="بستن">×</button>
-            <p><?php bloginfo('name'); ?></p>
-            <h2 id="nsj-h"><?php echo $code ? 'عضو شو، کد تخفیف بگیر' : 'به خانواده نسیم بپیوند'; ?></h2>
-        </header>
-        <ul>
-            <?php if ($code) : ?><li><i>٪</i>کد تخفیف عضویت</li><?php endif; ?>
-            <li><i>★</i>خبر زودتر از حراج‌ها</li>
-            <li><i>✓</i>پیگیری آسان سفارش</li>
-        </ul>
-        <form>
-            <label for="nsj-p">شماره موبایل</label>
-            <input id="nsj-p" type="tel" inputmode="numeric" autocomplete="tel" dir="ltr" placeholder="09123456789" maxlength="11" required>
-            <button><?php echo $code ? 'دریافت کد تخفیف' : 'عضویت'; ?></button>
-        </form>
+        <button type="button" class="nsj-x" aria-label="بستن">×</button>
+        <h2 id="nsj-h">کد تخفیف امروزت را بگیر</h2>
+        <p>بازی کن، گردونه را بچرخان و تخفیف ببر.</p>
+        <div class="nsj-time" data-end="<?php echo (int) $end; ?>"><span>فرصت امروز</span><b dir="ltr"></b></div>
+        <a class="nsj-go" href="<?php echo esc_url(get_permalink($page)); ?>">دریافت کد تخفیف</a>
+        <?php if (!$uid) : ?><a class="nsj-login" href="<?php echo esc_url(wc_get_page_permalink('myaccount')); ?>">ورود یا ثبت‌نام</a><small>برای چرخاندن گردونه باید وارد شوی.</small><?php endif; ?>
     </dialog>
     <script>
     (function () {
-        var d = document.querySelector('.nsj'), k = 'nsJoinSeen';
+        var d = document.querySelector('.nsj'), k = 'nsAdSeen', t = d.querySelector('.nsj-time'), out = t.querySelector('b');
         if (!d.showModal) return;
-        try { if (Date.now() - localStorage.getItem(k) < 2592e5) return } catch (e) {}
+        try { if (sessionStorage.getItem(k)) return } catch (e) {}
+        function fa(n) { return n.toLocaleString('fa-IR', { minimumIntegerDigits: 2 }) }
+        function tick() {
+            var s = Math.floor(t.dataset.end - Date.now() / 1000); s = ((s % 86400) + 86400) % 86400;
+            out.textContent = fa(s / 3600 | 0) + ':' + fa(s % 3600 / 60 | 0) + ':' + fa(s % 60);
+        }
         setTimeout(function () {
             if (document.querySelector('dialog[open]')) return;
-            d.showModal(); try { localStorage.setItem(k, Date.now()) } catch (e) {}
-        }, 4000);
+            tick(); setInterval(tick, 1000); d.showModal();
+            try { sessionStorage.setItem(k, 1) } catch (e) {}
+        }, 2500);
         d.querySelector('.nsj-x').onclick = function () { d.close() };
         d.onclick = function (e) { if (e.target === d) d.close() };
-        d.querySelector('form').onsubmit = function (e) {
-            e.preventDefault();
-            var p = this.querySelector('input').value.replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c) });
-            try { sessionStorage.setItem('nsPhone', p); localStorage.setItem('nsJoin', 'go') } catch (x) {}
-            location.href = <?php echo wp_json_encode(wc_get_page_permalink('myaccount')); ?>;
-        };
     })();
     </script>
     <?php
